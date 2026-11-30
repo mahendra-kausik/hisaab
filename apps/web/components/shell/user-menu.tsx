@@ -32,7 +32,12 @@ export function UserMenu({ me, onNavigate }: { me: Me; onNavigate?: () => void }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" className="h-11 w-full justify-start gap-2 px-2" />}
+        render={
+          <Button
+            variant="ghost"
+            className="h-11 w-full justify-start gap-2 px-2 text-rail-foreground hover:bg-rail-hover hover:text-rail-foreground aria-expanded:bg-rail-hover aria-expanded:text-rail-foreground dark:hover:bg-rail-hover"
+          />
+        }
       >
         <CircleUser className="h-5 w-5" />
         <span className="truncate">{me.name}</span>
@@ -70,7 +75,9 @@ export function UserMenu({ me, onNavigate }: { me: Me; onNavigate?: () => void }
           className="min-h-11"
           onClick={() =>
             // onSettled in useLogout clears the cache, so go to /login either way.
-            logout.mutate(undefined, { onSettled: () => router.replace("/login") })
+            logout.mutate(undefined, {
+              onSettled: () => router.replace("/login"),
+            })
           }
         >
           <LogOut className="h-4 w-4" />

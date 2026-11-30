@@ -17,7 +17,7 @@ import { useMe } from "@/lib/queries/me";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
 
-const BAR = { ok: "bg-primary", warning: "bg-amber-500", over: "bg-destructive" } as const;
+const BAR = { ok: "bg-primary", warning: "bg-warning", over: "bg-destructive" } as const;
 
 /** Amount field for one category. Mount it only while editing, so it starts fresh. */
 function AmountForm({
@@ -144,7 +144,7 @@ function BudgetRow({ item, editable }: { item: BudgetItem; editable: boolean }) 
             <span
               className={cn(
                 state === "over" && "font-medium text-destructive",
-                state === "warning" && "font-medium text-amber-600",
+                state === "warning" && "font-medium text-warning",
                 state === "ok" && "text-muted-foreground",
               )}
             >
@@ -210,7 +210,7 @@ export function BudgetsView() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Budgets</h1>
+        <h1 className="font-display text-3xl leading-tight">Budgets</h1>
         <div className="flex items-center gap-1">
           <Button variant="outline" size="icon" className="size-11" onClick={() => go(shiftDay(start, -1))}>
             <ChevronLeft className="h-4 w-4" />

@@ -2,15 +2,19 @@
 
 ## Theme
 
-Calm, clear, and trustworthy — closer to a well-made
-banking app than a flashy dashboard. Light and dark
+Calm, clear, and trustworthy, with the look of a hand-kept
+money cassette ("J-Card", chosen 1 Dec 2026; see `DESIGN.md`):
+a graphite spine, a two-tone gold stripe, hand-lettered
+headings, and Home laid out as Side A (money out) and Side B
+(money in) with the period shown as a tape that plays out.
+Closer to a well-made banking app than a flashy dashboard. Light and dark
 modes, following the system preference with a manual
 toggle. Desktop-first: the first business user works on
 a computer, so Phase 1 and 1.5 are designed for laptop
 and desktop screens. Phone-optimized layouts come
 afterwards, but every page must stay usable on a phone.
 Large readable numbers, generous spacing, minimal
-decoration, and a single accent color. Clarity beats
+decoration, and a single accent color (gold). Clarity beats
 density. Every primary flow works from the keyboard.
 
 ## Colors
@@ -24,26 +28,40 @@ are defined in terms of these tokens.
 
 | Role                           | CSS Variable          | Light     | Dark      |
 | ------------------------------ | --------------------- | --------- | --------- |
-| Page background                | `--bg-base`           | `#F7F8FA` | `#0B0F14` |
-| Surface (cards, sheets)        | `--bg-surface`        | `#FFFFFF` | `#121821` |
-| Subtle surface (hover, inputs) | `--bg-subtle`         | `#F1F3F6` | `#1A222D` |
-| Primary text                   | `--text-primary`      | `#111827` | `#E6EAF0` |
-| Muted text                     | `--text-muted`        | `#5B6472` | `#94A3B8` |
-| Primary accent                 | `--accent-primary`    | `#0F766E` | `#2DD4BF` |
-| Text on accent                 | `--accent-foreground` | `#FFFFFF` | `#042F2E` |
-| Border                         | `--border-default`    | `#E5E7EB` | `#243041` |
-| Focus ring                     | `--ring`              | `#14B8A6` | `#5EEAD4` |
-| Error                          | `--state-error`       | `#DC2626` | `#F87171` |
-| Warning                        | `--state-warning`     | `#B45309` | `#FBBF24` |
-| Success                        | `--state-success`     | `#15803D` | `#4ADE80` |
-| Money in (income, received)    | `--money-in`          | `#15803D` | `#4ADE80` |
-| Money out (expense, paid)      | `--money-out`         | `#B42318` | `#F87171` |
+| Page background                | `--bg-base`           | `#ECEEF1` | `#14161A` |
+| Surface (cards, sheets)        | `--bg-surface`        | `#FFFFFF` | `#1F2227` |
+| Subtle surface (hover, inputs) | `--bg-subtle`         | `#F3F4F6` | `#262A31` |
+| Spine (sidebar, phone bars)    | `--bg-rail`           | `#14161A` | `#0E1013` |
+| Primary text                   | `--text-primary`      | `#14161A` | `#E6EAF0` |
+| Muted text                     | `--text-muted`        | `#5A616C` | `#8E96A3` |
+| Gold fill (buttons, active nav, stripe) | `--accent-primary` | `#E3B341` | `#E3B341` |
+| Text on gold                   | `--accent-foreground` | `#14161A` | `#14161A` |
+| Gold as text or link           | `--accent-text`       | `#7A5A0B` | `#E3B341` |
+| Border                         | `--border-default`    | `#D5D9E0` | `#2F343C` |
+| Focus ring                     | `--ring`              | `#B8892A` | `#E3B341` |
+| Error                          | `--state-error`       | `#B3261E` | `#FF6B5B` |
+| Text on a solid error fill     | `--state-error-foreground` | `#FFFFFF` | `#14161A` |
+| Warning                        | `--state-warning`     | `#9A5B00` | `#F0A93B` |
+| Success                        | `--state-success`     | `#1F7A4D` | `#5FD08A` |
+| Money in (income, received)    | `--money-in`          | `#1F7A4D` | `#5FD08A` |
+| Money out (expense, paid)      | `--money-out`         | `#B3261E` | `#FF6B5B` |
+
+Also: `--rail-text`, `--rail-muted`, `--rail-hover`, `--rail-border`
+(text and hover on the graphite spine, the same in both modes),
+`--stripe-1`/`--stripe-2` (the two gold bands) and
+`--chart-1` to `--chart-8` (chart series, readable on the surface in
+each mode). Tailwind names: `bg-rail`, `text-rail-foreground`,
+`text-rail-muted`, `text-brand` (gold text that stays readable in
+light mode), `text-brand-on-rail`.
 
 Rules:
 
 - Color is never the only signal. Amounts also carry a
   sign or label ("+₹2,000", "Paid", "Received"), and due
-  states always show a text badge.
+  states always show an icon and a word (`DueStateBadge`).
+- Gold is a fill (and, in dark mode, text). In light mode gold
+  text must use `text-brand`, never `text-primary`: plain gold on
+  white fails contrast.
 - Text contrast meets WCAG AA in both modes.
 - Never name a Tailwind theme color `base` (or any name that
   is also a font size or spacing key such as `sm`, `lg`,
@@ -53,14 +71,18 @@ Rules:
 
 ## Typography
 
-| Role      | Font       | Variable      |
-| --------- | ---------- | ------------- |
-| UI text   | Geist Sans | `--font-sans` |
-| Code/mono | Geist Mono | `--font-mono` |
+| Role      | Font          | Variable         |
+| --------- | ------------- | ---------------- |
+| UI text and every amount | Archivo | `--font-sans` |
+| Display (page headings, "Side A", wordmark; never numbers) | Caveat Brush | `--font-display` (`font-display`) |
+| Tape counter digits only | Courier Prime | `--font-ledger` (`font-ledger`) |
 
 - Base size 16px; content text never below 14px.
-- All amounts use `tabular-nums` so columns line up.
-  Amounts use the sans font, not mono.
+- All amounts use `tabular-nums` (set on `body`) so columns line up.
+  Amounts use the sans font. Courier Prime has no rupee sign, so
+  it is limited to the `007 / 030` tape counter.
+- Page headings (`h1`) use `font-display text-3xl`; Home's greeting
+  is `text-4xl md:text-5xl`.
 - Headline amounts (balances, report totals): 28–36px,
   semibold.
 
@@ -94,7 +116,7 @@ Rules:
 
 | Context                                     | Class                                         |
 | ------------------------------------------- | --------------------------------------------- |
-| Inline / small UI (badges, inputs, buttons) | `rounded-md`                                  |
+| Inline / small UI (badges, inputs, buttons) | `rounded-md` (`--radius` is 0.5rem)           |
 | Cards / panels                              | `rounded-xl`                                  |
 | Modals / overlays / sheets                  | `rounded-2xl` (bottom sheets: top corners only) |
 
@@ -109,8 +131,9 @@ the color tokens.
 
 ## Layout Patterns
 
-- **Desktop (≥ 768px, primary):** fixed 240px left
-  sidebar with the workspace switcher at the top, a
+- **Desktop (≥ 768px, primary):** fixed 232px graphite rail
+  (`bg-rail`) topped by the gold stripe, with the logo (links to
+  Home), the workspace switcher, a
   prominent Add button, then Home, Transactions, Accounts,
   Dues, Reports and a collapsible "More" group (Budgets,
   Recurring, Categories, Parties, Projects; it opens by itself
@@ -119,22 +142,23 @@ the color tokens.
   bottom. Only the link list scrolls (the switcher, Add button
   and user menu stay pinned). Content max width 1100px.
   Design and verify at 1280px first.
-- **Phone (< 768px):** a 56px top bar (app name, workspace
-  switcher) and a fixed 64px bottom tab bar: Home,
+- **Phone (< 768px):** a graphite top bar (gold stripe, logo,
+  workspace switcher) and a fixed 64px graphite bottom tab bar: Home,
   Transactions, a raised round Add (+), Dues (with the
   needs-attention count badge) and More. The current tab is
-  `text-primary` with `aria-current="page"`; More is current
+  gold (`text-brand-on-rail`) with `aria-current="page"`; More is current
   on any page that has no tab of its own. More opens the full
   sidebar (every page, user menu, theme) as a sheet from the
   right. Single-column content with 16px side padding, 96px
   bottom padding so the bar never covers the last row, and no
   horizontal overflow at 360px.
 - **App icon and install (PWA):** `app/icon.svg` is the one
-  icon source (white "H" on `--accent-primary` light, `#0F766E`,
-  art inside the central 80% so it also works maskable).
-  `app/manifest.ts` makes the app installable (standalone
-  window, theme `#0F766E`, splash `#F7F8FA`); the browser
-  chrome follows the page background per colour scheme. No
+  icon source (a cassette window with two gold reels and a gold
+  stripe on graphite `#14161A`, art inside the central 80% so it
+  also works maskable). `app/manifest.ts` makes the app
+  installable (standalone window, theme and splash `#14161A`);
+  the browser chrome follows the page background per colour
+  scheme (`#ECEEF1` light, `#14161A` dark). No
   service worker: online-only. The PNG sizes are rendered from
   the SVG with the `sharp` command noted in `manifest.ts`.
 - **Toasts on phones** sit above the tab bar (`--tab-bar-h`
@@ -155,6 +179,29 @@ the color tokens.
   categories), account and date prefilled, an
   optional note, and Save. Tab order follows the visual
   order.
+- **Home (`/`):** `components/home/home-view.tsx`. A dismissible
+  dues banner, then the greeting in the display face ("Good
+  morning, Kausik", by the hour in the user's timezone) with the
+  workspace and period. One row of three: the **tape label**
+  (two reels whose tape moves from the left to the right as the
+  period plays, a `007 / 030` days counter, a sentence with spent
+  so far, the comparison with the last period and how much more
+  came in than went out, and an "Add an entry" button), **Side A
+  · Money out** and **Side B · Money in** (the latest five
+  expenses and five income entries, each headed by the period
+  total, with "See all"). Then **Dues needing attention** (the
+  top three by urgency: overdue, today, soonest) at full width,
+  then Balances, Budgets (the two most used) and Coming up (next
+  recurring entries) as three plain columns, and a "Go to" row of
+  links (Reports, Budgets, Recurring, Parties, Projects,
+  Categories). Every number comes from the same hooks as the page
+  it links to. Empty: each Side shows "No expenses yet" and an
+  Add button. The tape's ease on change is skipped under
+  `prefers-reduced-motion`.
+- **Due states:** one badge everywhere (`components/dues/due-state.tsx`):
+  Overdue (triangle), Due today (dotted circle), Upcoming and Open
+  (circle), Partially paid, Settled (check), Cancelled (ban), each
+  with its word and colour.
 - **Due reminders:** a dismissible banner at the top of
   Home ("3 dues overdue · 1 due today") linking to Dues,
   and a count badge on the Dues nav item. Dismissal is per
@@ -261,6 +308,7 @@ the color tokens.
 
 Lucide React, stroke icons only. Sizes: `h-4 w-4`
 inline, `h-5 w-5` in buttons and the sidebar, `h-6 w-6`
-in the bottom tab bar. Default categories map to Lucide
+in the bottom tab bar. Due states use Lucide icons, never
+unicode symbols. Default categories map to Lucide
 icons in a frontend lookup; custom categories use a
 generic default icon.

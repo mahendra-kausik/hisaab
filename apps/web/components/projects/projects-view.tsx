@@ -89,7 +89,7 @@ export function ProjectsView() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Projects</h1>
+        <h1 className="font-display text-3xl leading-tight">Projects</h1>
         <Button className="h-11 gap-2" onClick={() => setDialog({ project: null })}>
           <Plus className="h-4 w-4" />
           Add project

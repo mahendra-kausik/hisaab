@@ -110,7 +110,7 @@ export function TransactionFilterBar({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-8">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 2xl:grid-cols-8">
         <Field label="Type" htmlFor="filter-type">
           <NativeSelect {...select("type")}>
             <option value="">All types</option>

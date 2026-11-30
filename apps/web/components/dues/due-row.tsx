@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Ban, HandCoins, MoreVertical, Pencil, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { DueStateBadge } from "./due-state";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ApiError } from "@/lib/api/client";
-import { dueWhen, STATE_LABEL } from "@/lib/dues";
+import { dueWhen } from "@/lib/dues";
 import { formatINR } from "@/lib/format";
 import { useCancelReopenDue, type Due } from "@/lib/queries/dues";
 import { useWorkspace } from "@/lib/workspace";
@@ -66,17 +67,13 @@ export function DueRow({
           ) : (
             <span className="min-w-0 truncate text-sm font-medium">{due.reason}</span>
           )}
-          <span
-            className={cn(
-              "shrink-0 rounded-md bg-subtle px-1.5 py-0.5 text-xs",
-              due.state === "overdue" && "text-state-error",
-            )}
-          >
-            {STATE_LABEL[due.state]}
-          </span>
+          <DueStateBadge due={due} today={today} />
         </div>
         <p className="truncate text-xs text-muted-foreground">
-          {[showParty ? due.reason : null, cancelled || settled ? null : dueWhen(due.due_date, today)]
+          {[
+            showParty ? due.reason : null,
+            cancelled || settled ? null : dueWhen(due.due_date, today),
+          ]
             .filter(Boolean)
             .join(" · ")}
         </p>
@@ -88,7 +85,12 @@ export function DueRow({
           cancelled && "text-muted-foreground line-through",
         )}
       >
-        <p className={cn("text-sm font-medium", !cancelled && (receivable ? "text-money-in" : "text-money-out"))}>
+        <p
+          className={cn(
+            "text-sm font-medium",
+            !cancelled && (receivable ? "text-money-in" : "text-money-out"),
+          )}
+        >
           {receivable ? "They owe you" : "You owe"} {formatINR(due.outstanding_paise)}
         </p>
         {due.outstanding_paise !== due.amount_paise && (
@@ -97,7 +99,9 @@ export function DueRow({
       </div>
 
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-11 shrink-0" />}>
+        <DropdownMenuTrigger
+          render={<Button variant="ghost" size="icon" className="size-11 shrink-0" />}
+        >
           <MoreVertical className="h-4 w-4" />
           <span className="sr-only">Actions for {due.reason}</span>
         </DropdownMenuTrigger>

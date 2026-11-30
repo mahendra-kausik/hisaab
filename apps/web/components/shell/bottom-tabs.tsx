@@ -33,12 +33,12 @@ export function BottomTabs({ onMore }: { onMore: () => void }) {
         key={label}
         href={href}
         aria-current={current ? "page" : undefined}
-        className={cn(TAB, current ? "text-primary" : "text-muted-foreground")}
+        className={cn(TAB, current ? "text-brand-on-rail" : "text-rail-muted")}
       >
         <Icon className="h-6 w-6" />
         {label}
         {href === "/dues" && needAttention > 0 && (
-          <span className="absolute top-1 left-1/2 ml-2 rounded-md bg-destructive px-1.5 text-xs font-medium text-white">
+          <span className="absolute top-1 left-1/2 ml-2 rounded-md bg-destructive px-1.5 text-xs font-medium text-destructive-foreground">
             {needAttention}
             <span className="sr-only"> need attention</span>
           </span>
@@ -50,12 +50,12 @@ export function BottomTabs({ onMore }: { onMore: () => void }) {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 border-t bg-surface md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 border-t border-rail-border bg-rail text-rail-foreground md:hidden"
     >
       {LEFT.map((t) => link(t.label, t.icon, t.href, isCurrent(pathname, t.href)))}
 
-      <button type="button" onClick={openAdd} className={cn(TAB, "text-foreground")}>
-        <span className="-mt-5 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
+      <button type="button" onClick={openAdd} className={cn(TAB, "text-rail-foreground")}>
+        <span className="-mt-5 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md ring-4 ring-[var(--bg-rail)]">
           <Plus className="h-6 w-6" />
         </span>
         <span className="sr-only">Add transaction</span>
@@ -67,7 +67,7 @@ export function BottomTabs({ onMore }: { onMore: () => void }) {
         type="button"
         onClick={onMore}
         aria-current={onMoreTab ? "page" : undefined}
-        className={cn(TAB, onMoreTab ? "text-primary" : "text-muted-foreground")}
+        className={cn(TAB, onMoreTab ? "text-brand-on-rail" : "text-rail-muted")}
       >
         <Menu className="h-6 w-6" />
         More

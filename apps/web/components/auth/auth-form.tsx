@@ -94,7 +94,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      <h1 className="text-2xl font-semibold">{copy.title}</h1>
+      <h1 className="font-display text-3xl leading-tight">{copy.title}</h1>
 
       {mode === "signup" && (
         <Field id="name" label="Name" error={fieldErrors.name}>
@@ -144,7 +144,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         {copy.switchText}{" "}
         <Link
           href={next ? `${copy.switchHref}?next=${encodeURIComponent(next)}` : copy.switchHref}
-          className="font-medium text-primary underline-offset-4 hover:underline"
+          className="font-medium text-brand underline-offset-4 hover:underline"
         >
           {copy.switchLink}
         </Link>

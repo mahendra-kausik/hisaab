@@ -98,7 +98,7 @@ export function AccountsView() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Accounts</h1>
+        <h1 className="font-display text-3xl leading-tight">Accounts</h1>
         <Button className="h-11 gap-2" onClick={() => setDialog({ account: null })}>
           <Plus className="h-4 w-4" />
           Add account

@@ -16,19 +16,8 @@ export const DUE_SECTIONS: { key: DueSection; label: string }[] = [
   { key: "cancelled", label: "Cancelled" },
 ];
 
-export const STATE_LABEL: Record<Due["state"], string> = {
-  open: "Open",
-  partially_paid: "Partially paid",
-  settled: "Settled",
-  overdue: "Overdue",
-  cancelled: "Cancelled",
-};
-
 /** Which block of the Dues screen a due belongs to. `today` is "YYYY-MM-DD" in the user's zone. */
-export function dueSection(
-  due: Pick<Due, "state" | "due_date">,
-  today: string,
-): DueSection {
+export function dueSection(due: Pick<Due, "state" | "due_date">, today: string): DueSection {
   if (due.state === "cancelled") return "cancelled";
   if (due.state === "settled") return "settled";
   if (!due.due_date) return "later";
@@ -92,4 +81,18 @@ export function partyTotals(items: { type: string; amount_paise: number }[]): {
     else if (t.type === "income") received += t.amount_paise;
   }
   return { paid, received };
+}
+
+/** One look per kind of due badge: the same icon, word and colour wherever a due state is shown. */
+export type DueBadgeKind =
+  "overdue" | "today" | "upcoming" | "partial" | "open" | "settled" | "cancelled";
+
+export function dueBadgeKind(due: Pick<Due, "state" | "due_date">, today: string): DueBadgeKind {
+  if (due.state === "cancelled") return "cancelled";
+  if (due.state === "settled") return "settled";
+  const section = dueSection(due, today);
+  if (due.state === "overdue" || section === "overdue") return "overdue";
+  if (section === "today") return "today";
+  if (due.state === "partially_paid") return "partial";
+  return section === "upcoming" ? "upcoming" : "open";
 }

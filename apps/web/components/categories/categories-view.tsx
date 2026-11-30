@@ -121,7 +121,7 @@ export function CategoriesView() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Categories</h1>
+          <h1 className="font-display text-3xl leading-tight">Categories</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Hidden categories stay on old transactions but no longer appear when you add new ones.
           </p>

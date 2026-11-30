@@ -16,6 +16,11 @@ function dayNumber(iso: string): number {
   return Date.UTC(y, m - 1, d) / 86_400_000;
 }
 
+/** Whole days from `fromIso` to `toIso` (negative when `toIso` is earlier). */
+export function daysBetween(fromIso: string, toIso: string): number {
+  return dayNumber(toIso) - dayNumber(fromIso);
+}
+
 /** Today's date in the given IANA time zone, e.g. "Asia/Kolkata" → "2026-11-19". */
 export function todayIn(timeZone: string, now: Date = new Date()): string {
   // The "en-CA" locale formats dates as YYYY-MM-DD.

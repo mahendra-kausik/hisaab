@@ -18,6 +18,8 @@ export type TransactionFilters = {
   tag?: string;
   from?: string;
   to?: string;
+  /** Page size (the API default is 50, the most is 200). Home asks for a handful. */
+  limit?: string;
 };
 
 const base = (workspaceId: string) => `/api/v1/workspaces/${workspaceId}`;

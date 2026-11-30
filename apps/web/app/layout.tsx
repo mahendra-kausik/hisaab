@@ -1,17 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo, Caveat_Brush, Courier_Prime } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { THEME_INIT_SCRIPT } from "@/lib/theme-init";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// Archivo is the UI face. Caveat Brush is the hand-lettered display face (headings only).
+// Courier Prime is the "ledger" face for the Home Side lists and the tape counter.
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin", "latin-ext"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const caveatBrush = Caveat_Brush({
+  variable: "--font-caveat",
+  weight: "400",
+  subsets: ["latin", "latin-ext"],
+});
+
+const courierPrime = Courier_Prime({
+  variable: "--font-courier",
+  weight: ["400", "700"],
+  subsets: ["latin", "latin-ext"],
 });
 
 export const metadata: Metadata = {
@@ -23,8 +32,8 @@ export const metadata: Metadata = {
 // Browser/title-bar color follows the page background in each mode.
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7F8FA" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B0F14" },
+    { media: "(prefers-color-scheme: light)", color: "#ECEEF1" },
+    { media: "(prefers-color-scheme: dark)", color: "#14161A" },
   ],
 };
 
@@ -34,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${archivo.variable} ${caveatBrush.variable} ${courierPrime.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

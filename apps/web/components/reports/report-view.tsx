@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
 
 // Slices need distinct colours and the theme has no chart tokens; these read on light and dark.
-const PALETTE = ["#0d9488", "#f59e0b", "#6366f1", "#ec4899", "#84cc16", "#06b6d4", "#f97316", "#8b5cf6"];
+const PALETTE = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `var(--chart-${n})`);
 
 function Comparison({ current, previous }: { current: number; previous: number }) {
   const pct = percentChange(current, previous);
@@ -185,7 +185,7 @@ export function ReportView() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Reports</h1>
+        <h1 className="font-display text-3xl leading-tight">Reports</h1>
         <div className="flex items-center gap-1">
           <Button variant="outline" size="icon" className="size-11" onClick={() => go(shiftDay(start, -1))}>
             <ChevronLeft className="h-4 w-4" />

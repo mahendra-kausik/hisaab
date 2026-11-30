@@ -10,6 +10,7 @@ import { ApiError } from "@/lib/api/client";
 import { useMe } from "@/lib/queries/me";
 import { WorkspaceProvider } from "@/lib/workspace";
 import { BottomTabs } from "./bottom-tabs";
+import { Logo, Stripe } from "./logo";
 import { Sidebar } from "./sidebar";
 import { WorkspaceSwitcher } from "./workspace-switcher";
 
@@ -48,17 +49,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <QuickAddProvider>
         <div className="flex flex-1 flex-col md:flex-row">
           {/* Desktop: fixed 240px sidebar. */}
-          <aside className="hidden w-60 shrink-0 border-r bg-surface md:block">
+          <aside className="hidden w-[232px] shrink-0 border-r border-rail-border bg-rail md:block">
             <div className="sticky top-0 h-screen">
               <Sidebar me={me.data} />
             </div>
           </aside>
 
           {/* Phone: top bar with the workspace switcher; navigation is the bottom tab bar. */}
-          <header className="flex h-14 items-center justify-between gap-2 border-b bg-surface px-4 md:hidden">
-            <span className="font-semibold text-primary">Hisaab</span>
-            <div className="max-w-[60%] min-w-0">
-              <WorkspaceSwitcher />
+          <header className="bg-rail text-rail-foreground md:hidden">
+            <Stripe />
+            <div className="flex h-14 items-center justify-between gap-2 px-4">
+              <Logo />
+              <div className="max-w-[55%] min-w-0">
+                <WorkspaceSwitcher />
+              </div>
             </div>
           </header>
 
@@ -71,7 +75,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Phone: the "More" tab opens the full menu (every page, user menu, theme). */}
         <BottomTabs onMore={() => setMenuOpen(true)} />
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-          <SheetContent side="right" className="w-72 max-w-[85vw] md:hidden">
+          <SheetContent
+            side="right"
+            className="w-72 max-w-[85vw] border-rail-border bg-rail p-0 text-rail-foreground md:hidden"
+          >
             <SheetTitle className="sr-only">Menu</SheetTitle>
             <SheetDescription className="sr-only">Navigate and switch workspace</SheetDescription>
             {/* pt-11 leaves room for the sheet's own close button in the top-right corner. */}
@@ -89,7 +96,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 function ShellSkeleton() {
   return (
     <div className="flex flex-1" aria-busy="true">
-      <aside className="hidden w-60 shrink-0 flex-col gap-3 border-r bg-surface p-3 md:flex">
+      <aside className="hidden w-[232px] shrink-0 flex-col gap-3 border-r border-rail-border bg-rail p-3 md:flex">
         <Skeleton className="h-11 w-full" />
         {Array.from({ length: 6 }, (_, i) => (
           <Skeleton key={i} className="h-11 w-full" />

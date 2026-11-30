@@ -36,7 +36,8 @@ export function DuesBanner() {
   // Read after mount so the server and first client render agree (both render nothing).
   const [dismissed, setDismissed] = useState<Record<string, string | null>>({});
   const stored = workspaceId in dismissed ? dismissed[workspaceId] : undefined;
-  const lastDismissed = stored === undefined && typeof window !== "undefined" ? dismissedOn(workspaceId) : stored;
+  const lastDismissed =
+    stored === undefined && typeof window !== "undefined" ? dismissedOn(workspaceId) : stored;
 
   if ((!counts.overdue && !counts.today) || lastDismissed === today) return null;
 
@@ -45,7 +46,10 @@ export function DuesBanner() {
       <p role="status" className="flex-1 text-sm font-medium">
         {dueAlertText(counts)}
       </p>
-      <Link href="/dues" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+      <Link
+        href="/dues"
+        className="text-sm font-medium text-brand underline-offset-4 hover:underline"
+      >
         Review dues
       </Link>
       <Button

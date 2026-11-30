@@ -24,11 +24,14 @@ export function WorkspaceSwitcher() {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button variant="outline" className="h-11 w-full justify-between gap-2 px-3" />
+            <Button
+              variant="outline"
+              className="h-11 w-full justify-between gap-2 border-rail-border bg-rail-hover px-3 text-rail-foreground hover:bg-rail-border hover:text-rail-foreground dark:border-rail-border dark:bg-rail-hover dark:hover:bg-rail-border"
+            />
           }
         >
           <span className="truncate font-medium">{active.name}</span>
-          <ChevronsUpDown className="h-4 w-4 text-muted-foreground" />
+          <ChevronsUpDown className="h-4 w-4 text-rail-muted" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="min-w-56">
           <DropdownMenuGroup>

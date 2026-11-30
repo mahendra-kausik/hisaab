@@ -72,7 +72,7 @@ export function PartyLedger() {
         {back}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="truncate text-2xl font-semibold">{party.name}</h1>
+            <h1 className="truncate font-display text-3xl leading-tight">{party.name}</h1>
             <p className="truncate text-sm text-muted-foreground">
               {[role, party.phone, party.archived_at ? "Archived" : null].filter(Boolean).join(" · ")}
             </p>

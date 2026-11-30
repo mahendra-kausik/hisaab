@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "title": "Design System: Hisaab",
+  "extensions": {
+    "colorMeta": {
+      "gold": { "role": "primary", "displayName": "Cassette Gold", "canonical": "#e3b341", "tonalRamp": ["#3d2f0a", "#5e4710", "#7a5a0b", "#b8892a", "#e3b341", "#ecc872", "#f4dca2", "#fbf1d6"] },
+      "gold-deep": { "role": "primary", "displayName": "Stripe Brass", "canonical": "#b8892a", "tonalRamp": ["#33260a", "#523c10", "#7a5a0b", "#b8892a", "#cfa44d", "#dfbd7b", "#ecd7ab", "#f8eed8"] },
+      "graphite": { "role": "neutral", "displayName": "Rail Graphite", "canonical": "#14161a", "tonalRamp": ["#0e1013", "#14161a", "#1f2227", "#2a2e35", "#5a616c", "#8e96a3", "#d5d9e0", "#f3f4f6"] },
+      "chrome-page": { "role": "neutral", "displayName": "Chrome Page", "canonical": "#eceef1", "tonalRamp": ["#14161a", "#2f343c", "#5a616c", "#8e96a3", "#b4bac4", "#d5d9e0", "#eceef1", "#ffffff"] },
+      "money-in-light": { "role": "semantic", "displayName": "Money In", "canonical": "#1f7a4d", "tonalRamp": ["#0d3a24", "#145a38", "#1f7a4d", "#2e8b5e", "#5fd08a", "#97e0b3", "#c9f0d8", "#e9f9ef"] },
+      "money-out-light": { "role": "semantic", "displayName": "Money Out", "canonical": "#b3261e", "tonalRamp": ["#4a0f0b", "#7a1a14", "#b3261e", "#c2543f", "#ff6b5b", "#ff9a8d", "#ffc7c0", "#ffe9e6"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Home greeting, Caveat Brush." },
+      "headline": { "displayName": "Headline", "purpose": "Page and section titles, Caveat Brush; never numbers." },
+      "title": { "displayName": "Title", "purpose": "Side totals in Archivo bold." },
+      "body": { "displayName": "Body", "purpose": "Working text, tabular figures." },
+      "label": { "displayName": "Label", "purpose": "Badges, tab labels, key hints." },
+      "ledger": { "displayName": "Ledger", "purpose": "Tape counter only, Courier Prime." }
+    },
+    "shadows": [
+      { "name": "popover", "value": "shadow-md with 1px ring of ink at 10%", "purpose": "Dropdown menus and popovers." },
+      { "name": "sheet", "value": "shadow-lg", "purpose": "Side and bottom sheets." },
+      { "name": "add-raised", "value": "shadow-md, 4px ring in rail colour", "purpose": "Round Add button on the phone tab bar." }
+    ],
+    "motion": [
+      { "name": "tape-ease", "value": "700ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Reel radius change on the tape counter; none under reduced motion." },
+      { "name": "press", "value": "translateY(1px) on :active", "purpose": "Button press." },
+      { "name": "overlay", "value": "100ms fade and zoom (menus), 200ms slide (sheets)", "purpose": "Overlay enter and exit." }
+    ],
+    "breakpoints": [
+      { "name": "md", "value": "768px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Gold fill with graphite text; Add and every main action.",
+      "html": "<button class=\"ds-btn-primary\">Add</button>",
+      "css": ".ds-btn-primary { height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; background: var(--accent-primary, #e3b341); color: var(--accent-foreground, #14161a); font-size: 14px; font-weight: 500; cursor: pointer; transition: all .15s; } .ds-btn-primary:hover { opacity: .8; } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring, #b8892a) 50%, transparent); } .ds-btn-primary:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action with a hairline border.",
+      "html": "<button class=\"ds-btn-outline\">Try again</button>",
+      "css": ".ds-btn-outline { height: 44px; padding: 0 12px; border: 1px solid var(--border-default, #d5d9e0); border-radius: 8px; background: var(--bg-base, #eceef1); color: var(--text-primary, #14161a); font-size: 14px; font-weight: 500; cursor: pointer; } .ds-btn-outline:hover { background: var(--bg-subtle, #f3f4f6); } .ds-btn-outline:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring, #b8892a) 50%, transparent); }"
+    },
+    {
+      "name": "Rail Nav Item",
+      "kind": "nav",
+      "refersTo": "nav-item-rail",
+      "description": "Sidebar link on the graphite rail; the active one turns gold.",
+      "html": "<div style=\"background:var(--bg-rail,#14161a);padding:12px;width:208px\"><a class=\"ds-nav\" href=\"#\">Transactions</a><a class=\"ds-nav ds-nav-active\" href=\"#\">Home</a></div>",
+      "css": ".ds-nav { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: var(--rail-muted, #9aa1ad); font-size: 14px; font-weight: 500; text-decoration: none; transition: color .15s, background .15s; } .ds-nav:hover { background: var(--rail-hover, #22262c); color: var(--rail-text, #e6eaf0); } .ds-nav-active { background: var(--rail-hover, #22262c); color: var(--accent-primary, #e3b341); font-weight: 600; } .ds-nav:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring, #e3b341) 60%, transparent); }"
+    },
+    {
+      "name": "State Badge",
+      "kind": "chip",
+      "refersTo": "badge-state",
+      "description": "Icon, word and colour for a due's state.",
+      "html": "<span class=\"ds-badge\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>Overdue</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px; background: color-mix(in srgb, var(--state-error, #b3261e) 15%, transparent); color: var(--state-error, #b3261e); font-size: 12px; font-weight: 500; }"
+    },
+    {
+      "name": "Side Card",
+      "kind": "card",
+      "refersTo": "card-side",
+      "description": "Side A or B: hand-lettered title, ink rule, bold total, ruled list.",
+      "html": "<section class=\"ds-side\"><div class=\"ds-side-head\"><h2>Side A <small>Money out</small></h2><b>−₹12,400</b></div><ul><li><span>Groceries</span><span>₹2,100</span></li><li><span>Rent</span><span>₹10,300</span></li></ul></section>",
+      "css": ".ds-side { padding: 20px; border: 1px solid var(--border-default, #d5d9e0); border-radius: 8px; background: var(--bg-surface, #fff); color: var(--text-primary, #14161a); font-variant-numeric: tabular-nums; } .ds-side-head { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 8px; border-bottom: 2px solid var(--text-primary, #14161a); } .ds-side h2 { margin: 0; font-family: var(--font-caveat, 'Caveat Brush', cursive); font-size: 24px; font-weight: 400; } .ds-side small { font-family: sans-serif; font-size: 14px; font-weight: 500; color: var(--text-muted, #5a616c); } .ds-side b { color: var(--money-out, #b3261e); font-size: 18px; } .ds-side ul { margin: 0; padding: 0; list-style: none; background: repeating-linear-gradient(to bottom, transparent 0, transparent 43px, var(--border-default, #d5d9e0) 43px, var(--border-default, #d5d9e0) 44px); } .ds-side li { display: flex; justify-content: space-between; align-items: center; height: 44px; }"
+    },
+    {
+      "name": "Gold Stripe",
+      "kind": "custom",
+      "description": "Two-tone band on the rail, phone bar and auth screens.",
+      "html": "<div class=\"ds-stripe\"></div>",
+      "css": ".ds-stripe { height: 8px; width: 100%; background: linear-gradient(var(--stripe-1, #e3b341) 0 50%, var(--stripe-2, #b8892a) 50% 100%); }"
+    },
+    {
+      "name": "Tape Counter",
+      "kind": "custom",
+      "description": "Two reels in a capsule window; the tape moves left to right as the period plays.",
+      "html": "<svg class=\"ds-tape\" viewBox=\"0 0 300 92\" role=\"img\" aria-label=\"50% of the period has passed\"><rect x=\"2\" y=\"2\" width=\"296\" height=\"88\" rx=\"44\" fill=\"var(--bg-subtle,#f3f4f6)\" stroke=\"var(--text-primary,#14161a)\" stroke-width=\"2.5\"/><line x1=\"64\" y1=\"86\" x2=\"236\" y2=\"86\" stroke=\"var(--text-primary,#14161a)\" stroke-opacity=\".8\" stroke-width=\"2\"/><circle cx=\"66\" cy=\"46\" r=\"26\" fill=\"var(--text-primary,#14161a)\" fill-opacity=\".82\"/><circle cx=\"66\" cy=\"46\" r=\"11\" fill=\"var(--bg-surface,#fff)\"/><circle cx=\"66\" cy=\"46\" r=\"8\" fill=\"none\" stroke=\"var(--accent-text,#7a5a0b)\" stroke-width=\"2.5\" stroke-dasharray=\"2.5 3.2\"/><circle cx=\"234\" cy=\"46\" r=\"26\" fill=\"var(--text-primary,#14161a)\" fill-opacity=\".82\"/><circle cx=\"234\" cy=\"46\" r=\"11\" fill=\"var(--bg-surface,#fff)\"/><circle cx=\"234\" cy=\"46\" r=\"8\" fill=\"none\" stroke=\"var(--accent-text,#7a5a0b)\" stroke-width=\"2.5\" stroke-dasharray=\"2.5 3.2\"/></svg>",
+      "css": ".ds-tape { width: 100%; max-width: 300px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Hand-Kept Cassette",
+    "overview": "Hisaab is a money cassette kept by hand. The period is a tape that plays out: money out is Side A, money in is Side B. The system is Chrome and Gold: a graphite spine (rail and phone bars) topped by a two-tone gold stripe, a silver-white page with graphite ink in light mode, and silver print on graphite in dark mode. Gold is a fill (primary buttons, active nav, the stripe) and, in dark mode only, also text.\n\nThe feel is plain, steady and legible, for family and friends tracking spending and dues in India. Density is moderate. Content sits in a single column up to 1100px, with ruled-line lists and tape-reel SVG as the recurring marks. Headings are hand-lettered; everything that carries a number is a plain tabular face.\n\nThe system rejects the stat-card dashboard of identical tiles and the big-number-over-small-label hero. It is recognisable with all content removed by the stripe, the reels and the ruled Side lists.",
+    "keyCharacteristics": [
+      "Graphite rail and phone bars in both modes; gold stripe (8px, two tones) on rail, phone bar and auth screens.",
+      "Two display-only flourishes: Caveat Brush headings and tape reels drawn as SVG.",
+      "Ruled-line list rows (1px lines every 44px) under a 2px ink header rule.",
+      "Money in green, money out red; state is always icon plus word plus colour.",
+      "Flat surfaces, tonal layering, borders instead of shadows.",
+      "Tabular figures on the whole body."
+    ],
+    "rules": [
+      { "name": "The Gold Is A Fill Rule", "body": "Gold fills buttons, active nav and the stripe. As text on a light surface use the deeper gold token (`text-brand`); never set Cassette Gold as text on white.", "section": "colors" },
+      { "name": "The Never Colour Alone Rule", "body": "Overdue, due today, settled and the money direction each carry a Lucide icon and a word next to the colour.", "section": "colors" },
+      { "name": "The Tokens Only Rule", "body": "Components do not contain hex values; they use semantic tokens (`bg-surface`, `text-money-out`, `text-brand-on-rail`).", "section": "colors" },
+      { "name": "The Hand For Names Rule", "body": "Caveat Brush is for headings. It never sets an amount, a date, a button or a table.", "section": "typography" },
+      { "name": "The Tabular Figures Rule", "body": "The body sets `font-variant-numeric: tabular-nums`, so every list, total and table aligns.", "section": "typography" },
+      { "name": "The Flat Cards Rule", "body": "Cards are a hairline border on a surface fill, with no shadow at rest.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use the tokens in `globals.css` through Tailwind names (`bg-surface`, `text-money-out`, `text-brand`).",
+      "Do pair every state colour with a Lucide icon and a word.",
+      "Do keep targets at 44px and focus visible with the `--ring` token.",
+      "Do keep the spine graphite in both modes and put the stripe on it.",
+      "Do end Side lists, tables and totals in tabular figures."
+    ],
+    "donts": [
+      "Don't set Caveat Brush on numbers, dates or controls.",
+      "Don't use Cassette Gold as text on a light surface.",
+      "Don't build a row of identical stat cards, or a big number over a small label as a hero.",
+      "Don't add shadows to resting cards.",
+      "Don't add a colour named \"base\" to the Tailwind theme; it turns `text-base` into a colour."
+    ]
+  }
+}

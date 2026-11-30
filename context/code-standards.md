@@ -105,7 +105,11 @@
 
 - Use the CSS custom property tokens from
   `ui-context.md` through the Tailwind theme mapping. No
-  hardcoded hex values.
+  hardcoded hex values. Chart series use `var(--chart-1)` to
+  `var(--chart-8)`; gold text uses `text-brand`, not
+  `text-primary` (plain gold fails contrast in light mode).
+- Use the display font (`font-display`) for headings only,
+  never for numbers.
 - Follow the border radius scale and layout patterns in
   `ui-context.md`.
 - Desktop-first design, responsive code: design and

@@ -12,6 +12,8 @@ change.
 
 - Phase 1.6 (phone) — code complete (U23–U24 done). Patch-ups U25–U27 done
   (U27 = pre-deploy fixes).
+- Redesign (U29-U31, 1 Dec 2026): new "J-Card" look (graphite spine, gold stripe,
+  hand-lettered headings), a real Home page, every page restyled. Web only.
 - Deployed (U28, 30 Nov 2026): the app is live. Remaining: the watch list in
   Open Questions (first digest, first scheduled backup, Neon usage).
 
@@ -572,6 +574,31 @@ change.
   the ADMIN option on the role"; the cause was not investigated). **Not done:**
   the first digest email, the first scheduled backup, Neon usage over days.
 
+- **U29-U31 — Redesign: "J-Card" look and a real Home (1 Dec 2026, web only,
+  no API change):** U29, new tokens in `globals.css` (graphite spine, gold stripe,
+  separate light and dark sets; light is adapted to match dark), Archivo, Caveat
+  Brush (headings only) and Courier Prime (tape counter only), new logo (two reels),
+  app icon, manifest and theme colours, the shell rebuilt (232px graphite rail with
+  the stripe, phone top bar and bottom tabs on the spine, auth screens with the
+  stripe). U30, Home (`components/home/`): greeting by the hour in the user's
+  timezone, a tape label (two reels that move as the period plays, `007 / 030`
+  days, spent and net sentences, Add button), Side A / Side B (latest five
+  expenses and income, ruled-paper lists headed by period totals), dues needing
+  attention (top three), balances, budgets, coming up and a "Go to" row; new pure
+  helpers in `lib/home.ts` (6 tests) and `daysBetween` in `lib/dates.ts`. U31, one
+  shared due badge (`components/dues/due-state.tsx`, icon + word + colour) used on
+  Home and the Dues rows, page headings in the display face, report charts on
+  `--chart-*` tokens, Budgets warning colour on tokens, Transactions filters wrap
+  to four columns below 2xl. `typecheck`, `lint`, 78 web tests and `build` pass;
+  checked in a browser at 1280 and 360px in light and dark (no horizontal overflow
+  at 360). An independent finish review found 8 issues; all but one were fixed
+  (see the next line). `DESIGN.md` records the system. **Left for later:** the
+  Reports page still has three equal number cards, and its "vs previous period"
+  percentage on Net is misleading when the previous net was negative (existing
+  logic in `lib/reports.ts`); the Export buttons on Transactions still sit on their
+  own row; the dues banner stays on Home (spec'd in U18) but now sits under the
+  greeting.
+
 ## In Progress
 
 - None yet.
@@ -687,6 +714,15 @@ Numbers Sorted" in `ai-workflow-rules.md`).
   Done 30 Nov 2026; setup is in the README (Deploy). Still to watch: the first
   digest email, the first scheduled backup, Neon's compute-hours (see Open
   Questions, "Post-deploy watch list").
+
+### Redesign
+
+- [x] **U29 — Design system and shell:** tokens, fonts, logo, icon, rail, phone bars,
+  auth screens. Done 1 Dec 2026; see Completed.
+- [x] **U30 — Home page:** greeting, tape counter, Side A / Side B, dues, balances,
+  budgets, coming up, links. Done 1 Dec 2026; see Completed.
+- [x] **U31 — Restyle every other page:** shared due badge, display headings, chart
+  tokens. Done 1 Dec 2026; see Completed.
 
 ## Open Questions
 
