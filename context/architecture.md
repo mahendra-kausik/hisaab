@@ -24,7 +24,7 @@
 | UI              | Tailwind CSS + shadcn/ui, Lucide icons                            | Components and styling                                       |
 | Web data        | TanStack Query, openapi-typescript, Zod, react-hook-form          | Server state, generated API types, form validation           |
 | Charts          | Recharts                                                          | Reports                                                      |
-| Hosting (plan)  | Web: Vercel. API: Render (Docker). DB: Neon                       | Free tiers; worker runs inside the API, so one service. Free instances have 512 MB RAM, so cap the JVM heap (about `-Xmx300m`) |
+| Hosting         | Web: Vercel. API: Render (Docker). DB: Neon. Files: R2            | Free tiers (live since 30 Nov 2026; see README, Deploy). Worker runs inside the API, so one service. 512 MB RAM, so the JVM heap is capped at `-Xmx300m`. A cron-job.org pinger hits `/api/v1/health/ping` (no database) every 10 min; `APP_JOBS_POLL_MS=900000` keeps Neon's 100 compute-hours a month from running out |
 | Testing         | JUnit 5, Spring Boot Test, MockMvc, AssertJ, Testcontainers (real Postgres and s3mock); Vitest for web helpers | Automated verification |
 | Code quality    | Spotless (google-java-format), compiler warnings as errors        | Formatting and hygiene                                       |
 

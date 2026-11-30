@@ -125,6 +125,83 @@ restore: N`; everything else still restores. On a server older than 17 one is
 ROLE cloud_admin ...` (Neon's own defaults, which your role may not change).
 Always compare row counts afterwards.
 
+## Deploy
+
+Web on **Vercel**, API on **Render** (Docker), Postgres on **Neon**, files and
+backups on **Cloudflare R2**, a keep-alive on **cron-job.org**. All free tiers.
+Credentials live only in each host's environment variables, never in the repo.
+Set things up in this order; each step needs something from the one before.
+
+1. **Neon** (Postgres 16, direct connection, not the `-pooler` host).
+   Create the roles with **SQL, not the console's "New role" button** (that gives
+   a role `BYPASSRLS`, `CREATEDB` and `CREATEROLE`), as the project's admin role:
+   ```sql
+   CREATE ROLE hisaab_owner LOGIN PASSWORD '<owner password>'
+     NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+   CREATE ROLE hisaab_app LOGIN PASSWORD '<app password>'
+     NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+   CREATE ROLE hisaab_backup LOGIN BYPASSRLS PASSWORD '<backup password>';
+   GRANT pg_read_all_data TO hisaab_backup;
+   GRANT hisaab_owner TO CURRENT_USER;
+   CREATE DATABASE hisaab OWNER hisaab_owner;
+   ```
+   Run them one at a time, then switch the editor to the `hisaab` database:
+   ```sql
+   SET ROLE hisaab_owner;
+   REVOKE ALL ON DATABASE hisaab FROM PUBLIC;
+   GRANT CONNECT ON DATABASE hisaab TO hisaab_app, hisaab_backup;
+   REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+   ```
+   Check `SELECT rolname, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole FROM
+   pg_roles WHERE rolname LIKE 'hisaab%'`: only `hisaab_backup` may show `t`, and
+   only under `rolbypassrls`. The roles must exist before the API starts, because
+   migration V1 grants to `hisaab_app`. The tables come from Flyway at API start.
+2. **R2:** a private bucket for attachments and an API token (Object Read & Write)
+   limited to that bucket, separate from the backup bucket's token. Note the
+   Access Key ID, Secret Access Key (shown once) and
+   `https://<account-id>.r2.cloudflarestorage.com`.
+3. **Vercel:** import the repository with **Root Directory** `apps/web`. Deploy
+   once to get the production address (`https://<name>.vercel.app`).
+4. **Render:** a Web Service from the repository, language Docker, root directory
+   `apps/api`, Free instance, same region as Neon, health check path
+   `/api/v1/health`. Environment variables:
+
+   | Variable | Value |
+   |---|---|
+   | `SPRING_PROFILES_ACTIVE` | `prod` |
+   | `PORT` | `8080` |
+   | `DB_URL` | `jdbc:postgresql://<direct host>/hisaab?sslmode=require` |
+   | `DB_OWNER_USER`, `DB_OWNER_PASSWORD` | `hisaab_owner` and its password |
+   | `DB_APP_USER`, `DB_APP_PASSWORD` | `hisaab_app` and its password |
+   | `WEB_ORIGIN` | the Vercel address, no trailing slash, **exactly** (anything else gets 403 on writes) |
+   | `JWT_SECRET` | your own: `openssl rand -base64 48` |
+   | `STORAGE_ENDPOINT`, `STORAGE_REGION`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY` | from R2; region `auto` |
+   | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | Brevo SMTP (see `apps/api/.env.example`) |
+   | `APP_JOBS_POLL_MS` | `900000` (see Keep-alive) |
+
+   The first start applies all migrations; the log ends with `Started
+   HisaabApplication`. On the free instance that takes about 3 minutes.
+5. **Vercel again:** add `API_URL` (the Render address, no trailing slash) and
+   **redeploy**. `next.config.ts` reads it at build time, so setting it alone does
+   nothing. Check `<vercel address>/api/v1/health` shows `{"status":"ok","db":"ok"}`.
+6. **Keep-alive (cron-job.org):** a job that calls
+   `https://<render address>/api/v1/health/ping` every 10 minutes. Render's free
+   instance sleeps after 15 idle minutes and takes minutes to wake. `/health/ping`
+   does not touch the database. Neon's free plan allows 100 compute-hours a month
+   and suspends after 5 idle minutes, but the job poller used to query every 5
+   seconds, so an awake API kept it awake all month. `APP_JOBS_POLL_MS=900000` runs
+   the poller every 15 minutes; recurring entries and the digest can be up to 15
+   minutes late. Watch Neon's usage page.
+7. **Backups:** point the GitHub secret `BACKUP_DATABASE_URL` at the new database
+   as `hisaab_backup` (see Backups above), run the workflow once by hand, restore
+   the file into a scratch Postgres and compare row counts with production.
+
+Checks on the live site: sign up, add an expense, set a budget and watch it update
+without a reload, attach a small and a 9 MB file, install it on a phone, and add a
+recurring rule dated in the past (its entries appear within one poll). Never paste
+passwords into chats or issues; if one leaks, reset it (Neon console, Roles, Reset
+password) and update the host that uses it.
+
 ## Project rules
 
 Read [`CLAUDE.md`](CLAUDE.md) and the files in [`context/`](context/) before

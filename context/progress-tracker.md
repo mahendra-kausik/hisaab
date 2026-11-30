@@ -11,8 +11,9 @@ change.
 ## Current Goal
 
 - Phase 1.6 (phone) — code complete (U23–U24 done). Patch-ups U25–U27 done
-  (U27 = pre-deploy fixes). Next: deploy (U28), then the post-deploy checks in
-  Open Questions.
+  (U27 = pre-deploy fixes).
+- Deployed (U28, 30 Nov 2026): the app is live. Remaining: the watch list in
+  Open Questions (first digest, first scheduled backup, Neon usage).
 
 ## Completed
 
@@ -537,6 +538,40 @@ change.
   trusting `X-Forwarded-For`, which anyone calling the Render URL directly
   could fake.
 
+- **U28 — Deploy (30 Nov 2026):** the app is live. Web on Vercel (Root Directory
+  `apps/web`, `API_URL` set after the API existed, then redeployed because
+  `next.config.ts` reads it at build time), API on Render (Docker, free instance,
+  Singapore, `PORT=8080`, health check `/api/v1/health`), Postgres 16 on a new Neon
+  project `hisaab-prod` in Singapore (direct host, not the pooler), attachments in
+  R2 bucket `hisaab-files` (token limited to that bucket), backups in
+  `hisaab-backups`. Setup steps and the variable list are in the README (Deploy).
+  Code change: `GET /api/v1/health/ping` (no database), plus `APP_JOBS_POLL_MS=900000`
+  on Render so a pinger on cron-job.org (every 10 minutes) keeps the API awake
+  without keeping Neon's free compute running (see Open Questions, Scheduled jobs).
+  **Gotchas found:** (1) A Neon role made with the console's button gets
+  `BYPASSRLS`, `CREATEDB` and `CREATEROLE`; create roles with SQL instead, then check
+  `pg_roles`. The first attempt used a console-made `hisaab_owner`, so the Neon
+  project was recreated. (2) The roles must exist before Flyway runs (V1 grants to
+  `hisaab_app`). (3) `WEB_ORIGIN` must equal the Vercel production address exactly,
+  or Spring refuses the browser's `Origin`. (4) On the free Render instance the
+  API takes about 164 seconds to start, so a cold start is a long wait. (5) The Neon
+  free plan allows 100 CU-hours a month; the 5-second job poller would have kept the
+  database awake all month. (6) Chrome's cookie panel lists only cookies that apply
+  to URLs the page has requested, so the `/api/v1/auth`-scoped refresh cookie is
+  not listed until a refresh happens; deleting the access cookie and reloading
+  proves the refresh works. **Verified on the live site:** signup, reload, logout and
+  login; expense, balance and budget update without reload; a small attachment
+  (add, open, remove) and a 9 MiB attachment through Vercel; install and phone
+  layout; silent session refresh; a past-dated recurring rule created its entries
+  within one poll; `make check` (194 API, 72 web). **Backup verified end to end:** the
+  new database's dump restored into a scratch Postgres with the same counts as
+  production (1 user, 4 transactions, 0 dues, 14 migrations), which also proves
+  `hisaab_backup` bypasses RLS on Neon; the backup password was rotated through the
+  Neon console's Reset password after it was pasted into a chat (the SQL Editor's
+  login could not run `ALTER ROLE` on it: "must have the CREATEROLE attribute and
+  the ADMIN option on the role"; the cause was not investigated). **Not done:**
+  the first digest email, the first scheduled backup, Neon usage over days.
+
 ## In Progress
 
 - None yet.
@@ -647,46 +682,29 @@ Numbers Sorted" in `ai-workflow-rules.md`).
 
 ### Deployment
 
-- [ ] **U28 — Deploy:** Neon roles, R2 attachments bucket, Render (Docker) API,
-  Vercel web, cron-job.org pinger, README Deploy section; then the post-deploy
-  checks listed under Open Questions (backup, real R2, 10 MB upload through
-  Vercel, jobs after a night, install on a phone).
+- [x] **U28 — Deploy:** web on Vercel, API on Render (Docker, Singapore), database
+  on a new Neon project, files and backups on R2, keep-alive on cron-job.org.
+  Done 30 Nov 2026; setup is in the README (Deploy). Still to watch: the first
+  digest email, the first scheduled backup, Neon's compute-hours (see Open
+  Questions, "Post-deploy watch list").
 
 ## Open Questions
 
-- **Backups: one check left after deploy (U22):** set up and run on real
-  infrastructure on 24 Nov 2026 (R2 bucket `hisaab-backups` with token and
-  30-day lifecycle rule, `hisaab_backup` role on Neon, the five `BACKUP_*`
-  secrets, `BACKUP_ENABLED=true`). The workflow ran green from GitHub, the dump
-  reached R2 and restored into a scratch database. But the Neon database had no
-  tables yet (the API had never run against it), so the dump was empty and
-  **nothing proved that `hisaab_backup` can read RLS-protected rows on Neon**.
-  After the API is deployed and has run once with some data: run the workflow by
-  hand, check the new file is clearly bigger, restore it into a scratch database
-  and compare row counts (`transactions`, `dues`, `users`) with production. If
-  they come out as 0, `hisaab_backup` is not bypassing RLS: use the owner role's
-  connection string in `BACKUP_DATABASE_URL`. Also: GitHub switches schedules off
-  after 60 days without repository activity (public repositories), and a failed
-  run only emails you.
+- **Post-deploy watch list (30 Nov 2026):** (1) the first dues digest email (sent
+  at 08:00 in the user's timezone, so up to 08:15 with the 15-minute poller); it
+  may land in spam. (2) The first scheduled backup at 02:00 IST: green run on the
+  Actions tab and a new file in `hisaab-backups/backups/`. (3) Neon usage: compute
+  hours should rise about 2 a day; 6 or more a day means something keeps the
+  database awake (free plan: 100 CU-hours a month). (4) Delete the old, empty Neon
+  project `hisaab` after (2) is green (the live one is `hisaab-prod`). (5) GitHub
+  switches schedules off after 60 days without repository activity on public
+  repositories, and a failed run only emails you.
 - **Non-Latin text in statements (U20):** the PDF font (Noto Sans) covers
   Latin and ₹ only, and PDFBox does no text shaping, so Hindi or other
   scripts in a party name, note or reason print as `?`. If statements need
   Hindi, bundle a Devanagari font and a shaping step (or render the page
   with another tool); a plain extra font would draw the letters in the
   wrong shapes.
-- **Real R2 bucket before deploy (U19):** create a Cloudflare R2
-  bucket and an API token, then set `STORAGE_ENDPOINT`
-  (`https://<account-id>.r2.cloudflarestorage.com`), `STORAGE_REGION=auto`,
-  `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY` and `STORAGE_SECRET_KEY` on the API
-  host. The code was only run against s3mock, so do one real upload,
-  download and delete against R2 (the client already turns off the SDK's
-  default checksum headers, which R2 can reject).
-- **Upload size behind Vercel (U19):** a 10 MB file passed through the local
-  Next.js `/api` proxy, but Vercel may cap request bodies on the hosted
-  proxy. Check a 10 MB upload on the deployed site; if it fails, lower the
-  limit (`MAX_BYTES` in `AttachmentService`, `MAX_ATTACHMENT_BYTES` in
-  `lib/attachments.ts`, the `size_bytes` CHECK in a new migration) or send
-  uploads straight to the API origin.
 - **Orphaned files (U19):** if removing a file from storage fails after
   its row was deleted, the file stays in the bucket and is only logged.
   Add a sweep job (list keys, drop those with no row) if it ever matters.
@@ -1561,3 +1579,19 @@ introduced, so later explanations don't repeat them.
   `/api/v1/auth/login` six times for one email and watch the sixth return 429
   `rate_limited` while another email still gets 401. Read next: `BucketCache.java`,
   then `AuthService.login`, then `AuthRateLimitTest`.
+- **30 Nov 2026 — U28 done (deploy).** Key files: `README.md` (Deploy),
+  `health/HealthController.java` (`/ping`), `common/security/SecurityConfig.java`,
+  `apps/api/Dockerfile`, `application.yml`, `apps/web/next.config.ts`. What a request
+  now travels through: browser -> Vercel (serves the pages, and its rewrite forwards
+  `/api/*`) -> Render (the Spring Boot API in a Docker container) -> Neon (Postgres,
+  over TLS, as `hisaab_app`, so row-level security applies) and R2 for files. Flyway
+  runs at API start as `hisaab_owner`. Concepts introduced: hosting split (static and
+  server-rendered web on one platform, container API on another, managed Postgres on
+  a third); environment variables as the only place credentials live; why the web app
+  and API share an origin through a rewrite (cookies stay first-party, but CORS still
+  checks the `Origin` header); build-time versus run-time configuration (the rewrite is
+  baked in at build); connection pooler versus direct connection and why a migration
+  tool needs the direct one; free-tier limits as design constraints (sleep, compute
+  hours) and how a polling interval turns into a bill. Try it: open the Vercel
+  address, sign up, add an expense. Read next: the README Deploy section, then
+  `application.yml`, then `JobPoller.java` (`app.jobs.poll-ms`).
