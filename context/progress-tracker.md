@@ -1595,3 +1595,10 @@ introduced, so later explanations don't repeat them.
   hours) and how a polling interval turns into a bill. Try it: open the Vercel
   address, sign up, add an expense. Read next: the README Deploy section, then
   `application.yml`, then `JobPoller.java` (`app.jobs.poll-ms`).
+- **2026-11-30 — `/impeccable init`.** Added `PRODUCT.md` at the repo root: users
+  (family and friends first), purpose, positioning (personal spending plus a dues
+  ledger in one place, plain words), operating context, principles, accessibility.
+  It points to `context/project-overview.md` and `context/ui-context.md` instead of
+  copying them, so those stay the source of truth. No code changed. Read next:
+  `PRODUCT.md`, then run `/impeccable document` to record the current visual system
+  in `DESIGN.md`.
