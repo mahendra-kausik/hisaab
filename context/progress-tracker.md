@@ -699,9 +699,28 @@ Numbers Sorted" in `ai-workflow-rules.md`).
   sign-in should come first, are still undecided and not planned.
 - **Scheduled jobs on free hosting (decided 30 Nov 2026):** Render's free
   instance sleeps after 15 minutes, which pauses `@Scheduled` jobs. Decision: a
-  free external pinger (cron-job.org) calls `/api/v1/health` every 10 minutes;
-  no code change. Part of U28. Check after the first night that a recurring
-  entry was created and the digest arrived.
+  free external pinger (cron-job.org) calls `GET /api/v1/health/ping` every 10
+  minutes. **Neon's free plan has 100 CU-hours a month** (about 400 hours of a
+  0.25 CU compute) and suspends after 5 idle minutes, but the job poller queries
+  the database every 5 s, so an awake API keeps Neon awake and the allowance would
+  run out around day 17. Fix (30 Nov 2026): `/ping` answers without touching the
+  database (public, `HealthController`), and on Render `APP_JOBS_POLL_MS=900000`
+  makes the poller run every 15 minutes, so Neon is awake about a third of the
+  time (about 60 CU-hours plus real use). Cost: recurring entries and the digest
+  can be up to 15 minutes late. Watch Neon's usage page in the first weeks. Part
+  of U28. Check after the first night that a recurring entry was created and the
+  digest arrived.
+- **API unreachable shows a dead-end page (found 30 Nov 2026, U28 step 3):**
+  `components/shell/app-shell.tsx` (line 27) sends a visitor to `/login` only when
+  `GET /me` answers 401. When the API cannot be reached at all (Vercel deployed
+  before the API, Render asleep or down, a bad `API_URL`), the proxy answers with a
+  5xx and the shell shows "We could not load your account. Try again" with no link to
+  log in or sign up. Once the API is live a signed-out visitor gets a 401 and is
+  redirected, so this only shows when the API is down. Later: say "We can't reach the
+  server" and add "Go to login" so the page is never a dead end. Also check how it
+  looks while Render wakes from sleep: the first deploy's log shows `Started
+  HisaabApplication in 164 seconds` on the free instance, so a cold start can take
+  2-3 minutes, not the "50 seconds" Render's banner says (see the pinger in U28).
 - **Two browser tabs can still log each other out:** the
   web client serialises refreshes inside one tab, but two
   tabs refreshing at the same moment send the same refresh

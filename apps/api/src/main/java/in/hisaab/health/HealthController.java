@@ -28,4 +28,13 @@ public class HealthController {
     HttpStatus status = response.healthy() ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE;
     return ResponseEntity.status(status).body(response);
   }
+
+  /**
+   * Answers without touching the database, so an uptime pinger can keep the API awake without also
+   * keeping Neon's compute running (its free plan has a monthly compute allowance).
+   */
+  @GetMapping("/ping")
+  public String ping() {
+    return "ok";
+  }
 }
