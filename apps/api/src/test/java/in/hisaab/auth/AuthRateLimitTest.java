@@ -24,8 +24,8 @@ class AuthRateLimitTest extends PostgresTestBase {
   @Autowired private MockMvc mockMvc;
 
   @Test
-  void theEleventhLoginFromOneIpWithinAMinuteGets429() throws Exception {
-    for (int i = 0; i < 10; i++) {
+  void the61stLoginFromOneIpWithinAMinuteGets429() throws Exception {
+    for (int i = 0; i < 60; i++) {
       attempt("/api/v1/auth/login", "192.0.2.10").andExpect(status().isBadRequest());
     }
 
@@ -37,7 +37,7 @@ class AuthRateLimitTest extends PostgresTestBase {
 
   @Test
   void anotherIpIsNotAffected() throws Exception {
-    for (int i = 0; i < 11; i++) {
+    for (int i = 0; i < 61; i++) {
       attempt("/api/v1/auth/login", "192.0.2.20");
     }
 
@@ -45,8 +45,8 @@ class AuthRateLimitTest extends PostgresTestBase {
   }
 
   @Test
-  void theSixthSignupFromOneIpGets429() throws Exception {
-    for (int i = 0; i < 5; i++) {
+  void the21stSignupFromOneIpGets429() throws Exception {
+    for (int i = 0; i < 20; i++) {
       attempt("/api/v1/auth/signup", "192.0.2.30").andExpect(status().isBadRequest());
     }
 
@@ -55,11 +55,25 @@ class AuthRateLimitTest extends PostgresTestBase {
 
   @Test
   void loginAndSignupHaveSeparateBuckets() throws Exception {
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 20; i++) {
       attempt("/api/v1/auth/signup", "192.0.2.40");
     }
 
     attempt("/api/v1/auth/login", "192.0.2.40").andExpect(status().isBadRequest());
+  }
+
+  // The per-email limit holds even when every attempt comes from a different IP (as it does
+  // behind Vercel's proxy), and it does not touch other emails.
+  @Test
+  void theSixthLoginForOneEmailGets429FromAnyIp() throws Exception {
+    for (int i = 0; i < 5; i++) {
+      loginAs("guess@example.com", "192.0.2.6" + i).andExpect(status().isUnauthorized());
+    }
+
+    loginAs("guess@example.com", "192.0.2.69")
+        .andExpect(status().isTooManyRequests())
+        .andExpect(jsonPath("$.error.code").value("rate_limited"));
+    loginAs("other@example.com", "192.0.2.69").andExpect(status().isUnauthorized());
   }
 
   @Test
@@ -67,6 +81,14 @@ class AuthRateLimitTest extends PostgresTestBase {
     for (int i = 0; i < 30; i++) {
       mockMvc.perform(get("/api/v1/health").with(from("192.0.2.50"))).andExpect(status().isOk());
     }
+  }
+
+  private ResultActions loginAs(String email, String ip) throws Exception {
+    return mockMvc.perform(
+        post("/api/v1/auth/login")
+            .with(from(ip))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"email\": \"%s\", \"password\": \"wrong-password\"}".formatted(email)));
   }
 
   private ResultActions attempt(String path, String ip) throws Exception {

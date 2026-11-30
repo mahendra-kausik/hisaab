@@ -3,8 +3,10 @@ package in.hisaab.auth;
 import in.hisaab.auth.TokenService.IssuedTokens;
 import in.hisaab.auth.dto.LoginRequest;
 import in.hisaab.auth.dto.SignupRequest;
+import in.hisaab.common.security.BucketCache;
 import in.hisaab.common.security.CurrentUser;
 import in.hisaab.common.web.ConflictException;
+import in.hisaab.common.web.TooManyRequestsException;
 import in.hisaab.common.web.UnauthorizedException;
 import in.hisaab.common.web.ValidationException;
 import in.hisaab.users.User;
@@ -13,6 +15,7 @@ import in.hisaab.users.dto.MeResponse;
 import in.hisaab.workspaces.WorkspaceKind;
 import in.hisaab.workspaces.WorkspaceService;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -42,6 +45,8 @@ public class AuthService {
   private final PasswordEncoder passwordEncoder;
   private final CurrentUser currentUser;
   private final TransactionTemplate tx;
+
+  private final BucketCache loginAttempts = new BucketCache(5, Duration.ofMinutes(1));
 
   // Checked against when the email is unknown, so "no such user" costs as much time as "wrong
   // password" and the response time does not reveal which emails have accounts.
@@ -95,7 +100,13 @@ public class AuthService {
   }
 
   public AuthResult login(LoginRequest request) {
-    var found = userService.findByEmail(normalize(request.email()));
+    String email = normalize(request.email());
+    // Per email, not per IP: behind Vercel many users share an IP, but each account's password
+    // can only be guessed so fast. Checked first so a blocked attempt costs no bcrypt time.
+    if (!loginAttempts.tryConsume(email).isConsumed()) {
+      throw new TooManyRequestsException("rate_limited", "Too many attempts. Try again later.");
+    }
+    var found = userService.findByEmail(email);
     String hash = found.map(User::getPasswordHash).orElse(dummyHash);
     boolean passwordOk =
         !tooLongForBcrypt(request.password()) && passwordEncoder.matches(request.password(), hash);

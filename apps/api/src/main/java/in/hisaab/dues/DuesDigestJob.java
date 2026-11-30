@@ -1,9 +1,9 @@
 package in.hisaab.dues;
 
+import in.hisaab.common.money.Money;
 import in.hisaab.jobs.JobHandler;
 import in.hisaab.jobs.JobQueue;
 import in.hisaab.users.UserRepository;
-import java.text.NumberFormat;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -196,12 +196,11 @@ public class DuesDigestJob implements JobHandler {
       return;
     }
     text.append("\n").append(title).append(" (").append(mine.size()).append(")\n");
-    var rupees = NumberFormat.getCurrencyInstance(Locale.of("en", "IN"));
     for (var r : mine) {
       text.append("- ")
           .append(r.party())
           .append(": ")
-          .append(rupees.format(r.outstandingPaise() / 100.0))
+          .append(Money.format(r.outstandingPaise()))
           .append(r.receivable() ? " owed to you" : " you owe")
           .append(", due ")
           .append(r.dueDate().format(DAY))

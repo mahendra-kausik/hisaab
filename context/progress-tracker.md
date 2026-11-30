@@ -10,8 +10,9 @@ change.
 
 ## Current Goal
 
-- Phase 1.6 (phone) — code complete (U23–U24 done). U25 (leaner defaults and
-  navigation) done as a patch-up. Next: deploy and the open questions below.
+- Phase 1.6 (phone) — code complete (U23–U24 done). Patch-ups U25–U27 done
+  (U27 = pre-deploy fixes). Next: deploy (U28), then the post-deploy checks in
+  Open Questions.
 
 ## Completed
 
@@ -306,11 +307,9 @@ change.
   dialog, Project filter, project name chip on list rows, sidebar
   link. 5 new API tests (`ProjectsApiTest`; 164 total), `RlsIsolationTest`
   lists `projects`, CSV test updated. API tests, web lint, typecheck,
-  57 web tests and the production build pass. **Not done: browser
-  pass.** An older dev API (started before U15) was still holding
-  port 8080 and I did not stop it, so the new build ran on 8081 just
-  to regenerate `schema.d.ts`. Stop the old one, run `make dev` and
-  click through `/projects`, the picker, the filter and the CSV.
+  57 web tests and the production build pass. The browser pass was
+  first skipped (an old dev API held port 8080) and done on 21 Nov;
+  see the U15 session note.
 - **U16 — Dues API (20 Nov 2026):** API only. `V11__dues.sql` (`dues`
   with RLS and composite FKs to parties, projects, categories and the
   origin transaction; `transactions.due_id`), package `in.hisaab.dues`
@@ -354,8 +353,7 @@ change.
   back; no console errors (tracked from the first check, so earlier page
   loads are not covered); `/dues` and the ledger had no horizontal
   overflow at 360px (same-origin iframe). Not clicked through: editing a
-  due, the payable direction, the project select, light theme. U15's
-  browser pass is still open.
+  due, the payable direction, the project select, light theme.
 - **U19 (API half) — Attachments (21 Nov 2026):** `V13__attachments.sql`
   (`attachments` with RLS, composite FKs to transactions and dues, exactly
   one parent, 10 MiB CHECK), package `in.hisaab.attachments`
@@ -519,6 +517,26 @@ change.
   is a placeholder letter mark, so swap `icon.svg` and re-run the command if you
   get a real logo.
 
+- **U27 — Pre-deploy fixes (30 Nov 2026):** API only, no migration. **Login
+  limit per email:** `AuthService.login` takes a token from a per-email bucket
+  (5 a minute, email lowercased) before any bcrypt work and throws the new
+  `TooManyRequestsException` (429 `rate_limited`). **Per-IP limits loosened**
+  (`AuthRateLimitFilter`: login 60 a minute, signup 20 per 10 minutes) because
+  behind Vercel many users may share one egress IP; they are now only a flood
+  guard. The LRU map of Bucket4j buckets moved out of the filter into
+  `common/security/BucketCache`, used by both. The per-email 429 has no
+  `Retry-After` header (the IP filter's still does); nothing in the web app reads
+  it. **Digest in lakhs:** `PartyStatementService.money` became
+  `common/money/Money.format(long paise)`, used by the statement and the digest;
+  the digest's `NumberFormat` and `double` are gone. `MoneyFormatTest` moved to
+  `common/money/MoneyTest`. Tests: `AuthRateLimitTest` uses the new thresholds
+  and gains a per-email case (6th login for one email gets 429 from any IP, other
+  emails unaffected); `DuesDigestTest` now expects `₹1,00,000.00`. `make
+  test-api` passes (193 tests). Not run: the web side (no web change). Decisions
+  (30 Nov): pinger over paid hosting for sleeping jobs; per-email limit over
+  trusting `X-Forwarded-For`, which anyone calling the Render URL directly
+  could fake.
+
 ## In Progress
 
 - None yet.
@@ -623,6 +641,16 @@ Numbers Sorted" in `ai-workflow-rules.md`).
   income has no categories; the defaults are the user's own list; migration V14
   cleans existing workspaces; budgets get visible Edit and Remove; one global
   refetch after every mutation. Done 25 Nov 2026; see Completed.
+- [x] **U27 — Pre-deploy fixes:** login limited per email, looser per-IP limits,
+  digest money in lakhs through a shared `Money.format`. Done 30 Nov 2026; see
+  Completed.
+
+### Deployment
+
+- [ ] **U28 — Deploy:** Neon roles, R2 attachments bucket, Render (Docker) API,
+  Vercel web, cron-job.org pinger, README Deploy section; then the post-deploy
+  checks listed under Open Questions (backup, real R2, 10 MB upload through
+  Vercel, jobs after a night, install on a phone).
 
 ## Open Questions
 
@@ -646,12 +674,6 @@ Numbers Sorted" in `ai-workflow-rules.md`).
   Hindi, bundle a Devanagari font and a shaping step (or render the page
   with another tool); a plain extra font would draw the letters in the
   wrong shapes.
-- **Digest amounts use thousands grouping (found in U20):** `DuesDigestJob`
-  formats money with `NumberFormat` for `en-IN` from a `double`. On this JDK
-  that groups by thousands (₹100,000.00), not lakhs (₹1,00,000.00), as the
-  statement test showed. Not changed in U20. Fix: reuse
-  `PartyStatementService.money` (move it to `common/money/`) and format from
-  the `long` paise.
 - **Real R2 bucket before deploy (U19):** create a Cloudflare R2
   bucket and an API token, then set `STORAGE_ENDPOINT`
   (`https://<account-id>.r2.cloudflarestorage.com`), `STORAGE_REGION=auto`,
@@ -672,25 +694,14 @@ Numbers Sorted" in `ai-workflow-rules.md`).
   address sent through Brevo, which Gmail's DMARC policy
   distrusts. Mark "Not spam" once, or later use a sender on a
   domain the app owns (rejected for now: no domain).
-- **Email provider** for the daily dues digest (U18),
-  and later verification and password reset; also
-  whether Google sign-in should come first. No domain
-  (see Architecture Decisions), so the shortlist is Brevo
-  (single verified sender) or Gmail SMTP for local testing.
-- **Scheduled jobs on free hosting:** the worker runs
-  inside the API, but Render's free instance sleeps
-  after 15 minutes without traffic, so `@Scheduled` jobs
-  pause while it sleeps. Options: a free external pinger
-  that wakes it on a schedule, catch-up on wake
-  (recurring entries already catch up from
-  `next_run_on`; digests would arrive late), or a paid
-  always-on instance. Decide before deploying U11.
-- **Rate limiting behind Vercel (decide before deploy):**
-  login and signup limits count per client IP. With the web
-  app on Vercel proxying to the API on Render, every browser
-  user may reach the API from Vercel's shared egress IPs and
-  share one bucket. Options: trust a Vercel-set client-IP
-  header, or also limit per email.
+- **Email for verification and password reset:** Brevo is the provider (chosen
+  in U18, digest only). Verification and reset emails, and whether Google
+  sign-in should come first, are still undecided and not planned.
+- **Scheduled jobs on free hosting (decided 30 Nov 2026):** Render's free
+  instance sleeps after 15 minutes, which pauses `@Scheduled` jobs. Decision: a
+  free external pinger (cron-job.org) calls `/api/v1/health` every 10 minutes;
+  no code change. Part of U28. Check after the first night that a recurring
+  entry was created and the digest arrived.
 - **Two browser tabs can still log each other out:** the
   web client serialises refreshes inside one tab, but two
   tabs refreshing at the same moment send the same refresh
@@ -1509,3 +1520,25 @@ introduced, so later explanations don't repeat them.
   Try it: `make dev` (V14 runs on your local DB), open Categories and Budgets, set
   a budget, add an expense from Add, watch the budget update with no reload. Read
   next: `providers.tsx`, then `V14__expense_only_categories.sql`.
+- **30 Nov 2026 — U27 done (pre-deploy fixes).** Key files:
+  `auth/AuthService.java` (`login`), `common/security/{AuthRateLimitFilter,BucketCache}.java`,
+  `common/web/TooManyRequestsException.java`, `common/money/Money.java`,
+  `dues/DuesDigestJob.java`. API only. **Rate limits:** a login now has to pass two
+  checks. First the per-IP filter (a wide net: 60 a minute), then, inside
+  `AuthService.login`, a per-email bucket (5 a minute). The email check lives in the
+  service, not the filter, because the email is inside the JSON body and a servlet
+  filter would have to buffer and re-read the body to see it. How a request flows:
+  `POST /auth/login` -> `AuthRateLimitFilter` (by IP) -> `AuthController.login` ->
+  `AuthService.login` -> `BucketCache.tryConsume(email)` -> bcrypt only if a token was
+  left; with none left it throws `TooManyRequestsException`, which
+  `GlobalExceptionHandler.handleDomain` turns into a 429 body like every other
+  `DomainException`. **Money:** one place formats paise, so the statement and the
+  digest cannot disagree. Concepts: token buckets (Bucket4j capacity and greedy
+  refill), a `LinkedHashMap` in access order as a bounded LRU cache
+  (`removeEldestEntry`), why a limit keyed only by IP breaks behind a shared proxy
+  and why a header like `X-Forwarded-For` cannot be trusted unless a trusted proxy
+  sets it, `EnumMap`, and moving a test class with `git mv` so history follows.
+  Try it: `make db-up && make dev`, then POST a wrong password to
+  `/api/v1/auth/login` six times for one email and watch the sixth return 429
+  `rate_limited` while another email still gets 401. Read next: `BucketCache.java`,
+  then `AuthService.login`, then `AuthRateLimitTest`.

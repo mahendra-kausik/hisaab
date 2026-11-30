@@ -2,6 +2,7 @@ package in.hisaab.exports;
 
 import in.hisaab.categories.CategoryService;
 import in.hisaab.categories.dto.CategoryResponse;
+import in.hisaab.common.money.Money;
 import in.hisaab.dues.DueDirection;
 import in.hisaab.dues.DueService;
 import in.hisaab.dues.DueState;
@@ -101,9 +102,9 @@ public class PartyStatementService {
               d.reason(),
               d.direction() == DueDirection.RECEIVABLE ? "They owe you" : "You owe them",
               d.dueDate() == null ? "—" : d.dueDate().format(DAY),
-              money(d.amountPaise()),
-              money(d.paidPaise()),
-              money(d.outstandingPaise()),
+              Money.format(d.amountPaise()),
+              Money.format(d.paidPaise()),
+              Money.format(d.outstandingPaise()),
               stateLabel(d.state())));
     }
 
@@ -121,8 +122,8 @@ public class PartyStatementService {
           List.of(
               t.occurredOn().format(DAY),
               details(t, categoryNames),
-              expense ? money(t.amountPaise()) : "",
-              expense ? "" : money(t.amountPaise())));
+              expense ? Money.format(t.amountPaise()) : "",
+              expense ? "" : Money.format(t.amountPaise())));
     }
 
     var partyLine =
@@ -136,9 +137,9 @@ public class PartyStatementService {
                 party.name(),
                 partyLine,
                 today.format(DAY),
-                money(paid),
-                money(received),
-                money(Math.abs(net)),
+                Money.format(paid),
+                Money.format(received),
+                Money.format(Math.abs(net)),
                 net > 0 ? "They owe you" : net < 0 ? "You owe them" : "Settled up",
                 dueRows,
                 txRows));
@@ -167,29 +168,6 @@ public class PartyStatementService {
       return t.note().trim();
     }
     return t.categoryId() == null ? "—" : categoryNames.getOrDefault(t.categoryId(), "—");
-  }
-
-  /**
-   * Paise as "₹1,00,000.00" (Indian grouping: the last three digits, then pairs). Done by hand on
-   * the long because Java's NumberFormat can only group by one size, and a double would not be
-   * exact.
-   */
-  static String money(long paise) {
-    long abs = Math.abs(paise);
-    var rupees = Long.toString(abs / 100);
-    var grouped = new StringBuilder();
-    int head = rupees.length() - 3;
-    for (int i = 0; i < head; i++) {
-      if (i > 0 && (head - i) % 2 == 0) {
-        grouped.append(',');
-      }
-      grouped.append(rupees.charAt(i));
-    }
-    if (head > 0) {
-      grouped.append(',');
-    }
-    grouped.append(rupees.substring(Math.max(head, 0)));
-    return "%s₹%s.%02d".formatted(paise < 0 ? "-" : "", grouped, abs % 100);
   }
 
   static String stateLabel(DueState state) {

@@ -1,14 +1,12 @@
 package in.hisaab.common.security;
 
-import io.github.bucket4j.Bandwidth;
-import io.github.bucket4j.Bucket;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.Duration;
-import java.util.LinkedHashMap;
+import java.util.EnumMap;
 import java.util.Map;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -21,40 +19,33 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * deliberately not a Spring bean, because Boot would then also register it a second time with the
  * servlet container.
  */
-// ponytail: in-memory, so each API instance counts separately and a restart resets the counts.
-// Fine for one instance; move the buckets to Postgres or Redis if the API ever scales out.
+// These are coarse flood guards, deliberately generous: behind Vercel's proxy many real users may
+// share one egress IP. Guessing one account's password is capped separately, per email, in
+// AuthService.login.
 public class AuthRateLimitFilter extends OncePerRequestFilter {
 
-  private static final int MAX_TRACKED_CLIENTS = 10_000;
-
   private enum Limit {
-    LOGIN("/api/v1/auth/login", 10, Duration.ofMinutes(1)),
-    SIGNUP("/api/v1/auth/signup", 5, Duration.ofMinutes(10));
+    LOGIN("/api/v1/auth/login", 60, Duration.ofMinutes(1)),
+    SIGNUP("/api/v1/auth/signup", 20, Duration.ofMinutes(10));
 
     final String path;
-    final Bandwidth bandwidth;
+    final int attempts;
+    final Duration per;
 
     Limit(String path, int attempts, Duration per) {
       this.path = path;
-      this.bandwidth = Bandwidth.builder().capacity(attempts).refillGreedy(attempts, per).build();
+      this.attempts = attempts;
+      this.per = per;
     }
   }
 
-  /** Keeps only the most recently used entries, so memory stays bounded. */
-  private static final class LruMap extends LinkedHashMap<String, Bucket> {
-    private static final long serialVersionUID = 1L;
+  private final Map<Limit, BucketCache> caches = new EnumMap<>(Limit.class);
 
-    LruMap() {
-      super(16, 0.75f, true); // true = order by last access
-    }
-
-    @Override
-    protected boolean removeEldestEntry(Map.Entry<String, Bucket> eldest) {
-      return size() > MAX_TRACKED_CLIENTS;
+  public AuthRateLimitFilter() {
+    for (Limit limit : Limit.values()) {
+      caches.put(limit, new BucketCache(limit.attempts, limit.per));
     }
   }
-
-  private final Map<String, Bucket> buckets = new LruMap();
 
   @Override
   protected void doFilterInternal(
@@ -67,7 +58,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     }
     // getRemoteAddr() is the real client IP: with forward-headers-strategy=native Tomcat
     // swaps in X-Forwarded-For, but only from a trusted proxy.
-    var probe = bucketFor(limit, request.getRemoteAddr()).tryConsumeAndReturnRemaining(1);
+    var probe = caches.get(limit).tryConsume(request.getRemoteAddr());
     if (probe.isConsumed()) {
       chain.doFilter(request, response);
       return;
@@ -88,12 +79,5 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
       }
     }
     return null;
-  }
-
-  private Bucket bucketFor(Limit limit, String clientIp) {
-    synchronized (buckets) {
-      return buckets.computeIfAbsent(
-          limit.name() + ":" + clientIp, key -> Bucket.builder().addLimit(limit.bandwidth).build());
-    }
   }
 }

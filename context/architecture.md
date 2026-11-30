@@ -515,12 +515,17 @@ direction comes from the type.
 - `CurrentUser.id()` returns the id bound by `runAs` if
   there is one, otherwise the subject of the request's
   `JwtAuthenticationToken`.
-- Rate limiting: `AuthRateLimitFilter` (Bucket4j, in
-  memory, per client IP, LRU-capped at 10,000 entries)
-  allows 10 logins per minute and 5 signups per 10 minutes,
-  then answers 429 with `Retry-After`. `server.forward-
-  headers-strategy=native` makes the client IP honour
-  `X-Forwarded-For` only from trusted proxies.
+- Rate limiting (Bucket4j, in memory, LRU-capped at 10,000
+  entries per `BucketCache`): `AuthRateLimitFilter` is a
+  coarse per-client-IP flood guard (60 logins per minute, 20
+  signups per 10 minutes) that answers 429 with
+  `Retry-After`. Behind Vercel many users can share one IP,
+  so the real login guard is per email: `AuthService.login`
+  allows 5 attempts per minute per email, before any bcrypt
+  work, and throws `TooManyRequestsException` (429, no
+  `Retry-After`). `server.forward-headers-strategy=native`
+  makes the client IP honour `X-Forwarded-For` only from
+  trusted proxies.
 - CORS is configured in `SecurityConfig` (the earlier
   `WebConfig` was removed) so it runs inside the security
   filter chain.

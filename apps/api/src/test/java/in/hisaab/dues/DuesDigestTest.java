@@ -58,7 +58,7 @@ class DuesDigestTest extends PostgresTestBase {
     Session s = fixtures.signup();
     UUID ws = fixtures.workspaceIdOf(s);
     String party = party(s, ws, "Buyer");
-    due(s, ws, party, "Overdue one", 100_000, TODAY.minusDays(2));
+    due(s, ws, party, "Overdue one", 10_000_000, TODAY.minusDays(2));
     due(s, ws, party, "Today one", 250_000, TODAY);
     due(s, ws, party, "Soon one", 30_000, TODAY.plusDays(3));
     due(s, ws, party, "Far one", 40_000, TODAY.plusDays(4));
@@ -78,8 +78,8 @@ class DuesDigestTest extends PostgresTestBase {
     assertThat(message.getFrom()).isEqualTo("digest@hisaab.test");
     assertThat(message.getSubject()).isEqualTo("Hisaab: 1 overdue, 1 due today");
     assertThat(message.getText())
-        .contains("Overdue (1)", "Overdue one", "1,000.00")
-        .contains("Due today (1)", "Today one", "2,500.00")
+        .contains("Overdue (1)", "Overdue one", "₹1,00,000.00")
+        .contains("Due today (1)", "Today one", "₹2,500.00")
         .contains("Next 3 days (1)", "Soon one")
         .doesNotContain("Far one", "No date one", "Cancelled one");
   }
