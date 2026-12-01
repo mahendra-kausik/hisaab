@@ -22,3 +22,6 @@ Thumbs.db
 *.iml
 *.log
 .github/hooks
+.playwright-mcp/
+.impeccable/
+.claude/
