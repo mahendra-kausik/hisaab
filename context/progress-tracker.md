@@ -726,10 +726,23 @@ Numbers Sorted" in `ai-workflow-rules.md`).
 
 ## Open Questions
 
-- **Post-deploy watch list (30 Nov 2026):** (1) the first dues digest email (sent
-  at 08:00 in the user's timezone, so up to 08:15 with the 15-minute poller); it
-  may land in spam. (2) The first scheduled backup at 02:00 IST: green run on the
-  Actions tab and a new file in `hisaab-backups/backups/`. (3) Neon usage: compute
+- **Restart chain on day 2 (1 Dec 2026):** Render's health check was
+  `/api/v1/health`, which runs `SELECT 1` on Neon. A check slower than 5 s made
+  Render restart the API ("HTTP health check failed"); the restart (about 3 min)
+  outlasted cron-job.org's 30 s timeout, so it failed repeatedly and disabled the
+  keep-alive; with no pings Render slept the API and the site would not load. Fix:
+  set Render's health check path to `/api/v1/health/ping` (no database), re-enable
+  the cron-job.org job and turn on its failure emails (README, Deploy 4 and 6). A
+  database health check on every probe also keeps Neon awake, so watch its usage.
+  The cause of the first slow check was not seen (Neon wake-up is the likely one).
+- **Post-deploy watch list (30 Nov 2026, updated 1 Dec):** (1) the first dues digest
+  email (sent at 08:00 in the user's timezone, so up to 08:15 with the 15-minute
+  poller); it may land in spam. It only lists dues **with a due date** up to 3 days
+  away; the only live due (Ramesh, 50,000) had none, so no email on 1 Dec was
+  correct. Set a date to test. (2) Scheduled backups: they do run every night, but
+  GitHub started them 1 to 13 hours after 02:00 IST (one at 14:58 IST), so the time
+  is best effort; the cron moved to 20:17 UTC. Check the Actions tab and
+  `hisaab-backups/backups/`. (3) Neon usage: compute
   hours should rise about 2 a day; 6 or more a day means something keeps the
   database awake (free plan: 100 CU-hours a month). (4) Delete the old, empty Neon
   project `hisaab` after (2) is green (the live one is `hisaab-prod`). (5) GitHub
@@ -1638,3 +1651,19 @@ introduced, so later explanations don't repeat them.
   copying them, so those stay the source of truth. No code changed. Read next:
   `PRODUCT.md`, then run `/impeccable document` to record the current visual system
   in `DESIGN.md`.
+- **2026-12-01 — Day-2 deploy issues (no Java or web code changed).** Files:
+  `.github/workflows/backup.yml`, `README.md`, this file. Five reports, three
+  causes. (1) **Late backup:** GitHub's `schedule` trigger is best effort, not a
+  clock; runs started 1 to 13 hours late. The workflow cron moved off the busy `:30`
+  slot to `17 20 * * *`. (2) **No digest:** by design, the Ramesh due has no due
+  date, and `DuesDigestJob.query` needs `due_date <= today + 3`. (3-5) **Alert, dead
+  keep-alive, site down:** one chain, explained in Open Questions ("Restart chain").
+  How a health probe flows: Render -> `HealthController` -> `HealthService.check` ->
+  `SELECT 1` on Neon; `/ping` returns "ok" without the database, so it cannot fail
+  because Neon is slow. Concepts: liveness (is the process up) versus readiness (are
+  its dependencies up), why a platform should restart on the first only, and cascade
+  failures (one slow check, then a restart, then monitor timeouts, then sleep). **You
+  still have to do:** set Render's health check path to `/api/v1/health/ping`,
+  re-enable the cron-job.org job (check its history for the failure reason, turn on
+  failure emails). Read next: `HealthController.java`, then README Deploy steps 4
+  and 6.

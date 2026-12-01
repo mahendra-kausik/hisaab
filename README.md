@@ -80,7 +80,8 @@ Two Postgres roles are created by `docker/postgres/init-roles.sql`:
 ## Backups
 
 A GitHub Actions workflow (`.github/workflows/backup.yml`) runs
-`scripts/backup-db.sh` every night at 02:00 IST. It runs `pg_dump` (custom
+`scripts/backup-db.sh` once a night (scheduled for about 01:47 IST; GitHub starts
+scheduled runs when it has capacity, so expect it hours late some nights). It runs `pg_dump` (custom
 format, already compressed), checks the file with `pg_restore --list`, and
 uploads it to the **backup bucket** as `backups/hisaab-<UTC time>.dump`. It runs
 on GitHub, not in the API, so it still happens while a free API instance is
@@ -164,7 +165,9 @@ Set things up in this order; each step needs something from the one before.
    once to get the production address (`https://<name>.vercel.app`).
 4. **Render:** a Web Service from the repository, language Docker, root directory
    `apps/api`, Free instance, same region as Neon, health check path
-   `/api/v1/health`. Environment variables:
+   `/api/v1/health/ping`. Not `/api/v1/health`: that one queries Neon, so a slow
+   or suspended database (a 5 second timeout fails the check) made Render restart
+   the API, and a restart takes minutes. Environment variables:
 
    | Variable | Value |
    |---|---|
@@ -191,7 +194,11 @@ Set things up in this order; each step needs something from the one before.
    and suspends after 5 idle minutes, but the job poller used to query every 5
    seconds, so an awake API kept it awake all month. `APP_JOBS_POLL_MS=900000` runs
    the poller every 15 minutes; recurring entries and the digest can be up to 15
-   minutes late. Watch Neon's usage page.
+   minutes late. Watch Neon's usage page. cron-job.org **disables a job after
+   repeated failures**, and a Render restart or redeploy (about 3 minutes) outlasts
+   its 30 second timeout. Turn on its failure emails, and after any outage or push
+   to main check that the job is still enabled; a disabled keep-alive means the API
+   sleeps and the next visitor waits minutes.
 7. **Backups:** point the GitHub secret `BACKUP_DATABASE_URL` at the new database
    as `hisaab_backup` (see Backups above), run the workflow once by hand, restore
    the file into a scratch Postgres and compare row counts with production.

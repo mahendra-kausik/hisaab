@@ -7,7 +7,9 @@ name: backup
 
 on:
   schedule:
-    - cron: "30 20 * * *" # 02:00 IST (GitHub cron is UTC)
+    # About 01:47 IST (GitHub cron is UTC). Best effort: GitHub starts scheduled runs when it has
+    # capacity, and the busy :00 and :30 slots were 1 to 13 hours late in the first week.
+    - cron: "17 20 * * *"
   workflow_dispatch: # the "Run workflow" button, to test or take an extra backup
 
 jobs:
