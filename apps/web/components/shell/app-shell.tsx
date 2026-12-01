@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { QuickAddProvider } from "@/components/transactions/quick-add-provider";
@@ -33,10 +34,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (me.error && !signedOut) {
     return (
       <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
-        <p>We could not load your account.</p>
-        <Button onClick={() => me.refetch()} className="h-11">
-          Try again
-        </Button>
+        <p>We can&apos;t reach the server.</p>
+        <p className="max-w-sm text-sm text-muted-foreground">
+          It may be waking up, which can take a few minutes. Try again shortly.
+        </p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button onClick={() => me.refetch()} disabled={me.isFetching} className="h-11">
+            {me.isFetching ? "Trying…" : "Try again"}
+          </Button>
+          <Link href="/login" className={`${buttonVariants({ variant: "outline" })} h-11`}>
+            Go to login
+          </Link>
+        </div>
       </main>
     );
   }

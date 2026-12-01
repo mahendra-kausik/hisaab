@@ -777,17 +777,16 @@ Numbers Sorted" in `ai-workflow-rules.md`).
   can be up to 15 minutes late. Watch Neon's usage page in the first weeks. Part
   of U28. Check after the first night that a recurring entry was created and the
   digest arrived.
-- **API unreachable shows a dead-end page (found 30 Nov 2026, U28 step 3):**
-  `components/shell/app-shell.tsx` (line 27) sends a visitor to `/login` only when
-  `GET /me` answers 401. When the API cannot be reached at all (Vercel deployed
-  before the API, Render asleep or down, a bad `API_URL`), the proxy answers with a
-  5xx and the shell shows "We could not load your account. Try again" with no link to
-  log in or sign up. Once the API is live a signed-out visitor gets a 401 and is
-  redirected, so this only shows when the API is down. Later: say "We can't reach the
-  server" and add "Go to login" so the page is never a dead end. Also check how it
-  looks while Render wakes from sleep: the first deploy's log shows `Started
-  HisaabApplication in 164 seconds` on the free instance, so a cold start can take
-  2-3 minutes, not the "50 seconds" Render's banner says (see the pinger in U28).
+- **API unreachable page (found 30 Nov 2026, fixed 1 Dec 2026):**
+  `components/shell/app-shell.tsx` redirects to `/login` only when `GET /me` answers
+  401. When the API cannot be reached (Render asleep, restarting or down, a bad
+  `API_URL`) the proxy answers 5xx. It used to show "We could not load your account"
+  with only "Try again"; it now says "We can't reach the server. It may be waking
+  up, which can take a few minutes", with "Try again" (disabled and "Trying…" while
+  it retries) and a "Go to login" link. Not yet checked: how long the browser waits
+  on a sleeping API before the proxy gives up (a cold start is 2-3 minutes:
+  `Started HisaabApplication in 164 seconds`), so the page may only appear after
+  a long blank skeleton.
 - **Two browser tabs can still log each other out:** the
   web client serialises refreshes inside one tab, but two
   tabs refreshing at the same moment send the same refresh
@@ -1667,3 +1666,13 @@ introduced, so later explanations don't repeat them.
   re-enable the cron-job.org job (check its history for the failure reason, turn on
   failure emails). Read next: `HealthController.java`, then README Deploy steps 4
   and 6.
+- **2026-12-01 (later) — API-unreachable page.** File: `apps/web/components/shell/app-shell.tsx`
+  only. `AppShell` calls `useMe()` (TanStack Query); a 401 `ApiError` means signed
+  out and redirects to `/login`, any other error means the API could not be reached,
+  and that branch now explains it and offers "Try again" (`me.refetch()`, disabled
+  while `me.isFetching`) and a `next/link` "Go to login" styled with `buttonVariants`
+  (the same pattern as the transactions page). Concepts: `Link` for client-side
+  navigation versus a button that refetches, and telling "not signed in" from "server
+  down" by the HTTP status. Verified: lint, `tsc`, 78 web tests; not in a browser.
+  Try it: stop the API (or point `API_URL` at a closed port), open a page, see the
+  message. Read next: `lib/queries/me.ts` and `components/providers.tsx` (retry rule).
