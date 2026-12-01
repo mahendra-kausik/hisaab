@@ -173,8 +173,8 @@ insights, and later tax and business features.
 - Party page: all transactions and dues with that party,
   total paid, total received, and current net balance.
 - Reminders go only to the user, never to the party:
-  a banner on Home and a count badge on Dues for overdue
-  and due-today items, plus a daily email digest listing
+  an overdue and due-today summary in the Home dues card
+  and a count badge on Dues, plus a daily email digest listing
   overdue, due-today, and next-3-days dues across the
   user's workspaces (can be turned off in settings).
 - Attachments: photos or PDFs of receipts, cheques, and

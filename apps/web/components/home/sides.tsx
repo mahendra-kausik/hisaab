@@ -12,6 +12,7 @@ import { useTransactions } from "@/lib/queries/transactions";
 import { toRows } from "@/lib/transactions";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
+import { JCard } from "./j-card";
 
 const SIDES = {
   out: {
@@ -59,14 +60,12 @@ export function Side({
   const rows = toRows(list.data?.pages[0]?.items ?? []).slice(0, 5);
 
   return (
-    <section className={cn("flex flex-col rounded-lg border bg-surface p-5", className)}>
+    <JCard spine={side.title} className={className}>
       <div className="flex items-baseline justify-between gap-3 border-b-2 border-foreground pb-2">
         <h2 className="flex min-w-0 items-baseline gap-2 font-display text-2xl">
-          {side.title}
-          <span className="flex items-center gap-1 font-sans text-sm font-medium text-muted-foreground">
-            <side.Icon className={cn("h-4 w-4", side.tone)} aria-hidden="true" />
-            {side.subtitle}
-          </span>
+          <span className="sr-only">{side.title}, </span>
+          {side.subtitle}
+          <side.Icon className={cn("h-4 w-4 self-center", side.tone)} aria-hidden="true" />
         </h2>
         {totalPaise !== undefined && (
           <span className={cn("shrink-0 text-lg font-bold whitespace-nowrap", side.tone)}>
@@ -130,6 +129,6 @@ export function Side({
           See all {kind === "out" ? "expenses" : "income"}
         </Link>
       )}
-    </section>
+    </JCard>
   );
 }

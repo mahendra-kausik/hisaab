@@ -18,7 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useDueAlerts } from "@/components/dues/dues-banner";
+import { useDueAlerts } from "@/components/dues/use-due-alerts";
 import { useQuickAdd } from "@/components/transactions/quick-add-provider";
 import { cn } from "@/lib/utils";
 import type { Me } from "@/lib/queries/me";

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeftRight, HandCoins, House, Menu, Plus, type LucideIcon } from "lucide-react";
-import { useDueAlerts } from "@/components/dues/dues-banner";
+import { useDueAlerts } from "@/components/dues/use-due-alerts";
 import { useQuickAdd } from "@/components/transactions/quick-add-provider";
 import { cn } from "@/lib/utils";
 import { isCurrent } from "./sidebar";

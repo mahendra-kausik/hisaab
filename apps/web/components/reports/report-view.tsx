@@ -10,7 +10,7 @@ import { todayIn } from "@/lib/dates";
 import { formatINR, formatINRCompact } from "@/lib/format";
 import { useMe } from "@/lib/queries/me";
 import { useMonthlyReport, type MonthlyReport } from "@/lib/queries/reports";
-import { percentChange } from "@/lib/reports";
+import { netChangeText, percentChange } from "@/lib/reports";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
 
@@ -24,7 +24,7 @@ function Comparison({ current, previous }: { current: number; previous: number }
   return <span>{`${pct > 0 ? "+" : "−"}${Math.abs(pct)}% vs previous period`}</span>;
 }
 
-function StatCard({
+function Figure({
   label,
   paise,
   previousPaise,
@@ -33,15 +33,59 @@ function StatCard({
   label: string;
   paise: number;
   previousPaise: number;
-  tone?: string;
+  tone: string;
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-xl border bg-surface p-4">
+    <div className="flex flex-col gap-0.5">
       <span className="text-sm text-muted-foreground">{label}</span>
-      <span className={cn("text-3xl font-semibold tabular-nums", tone)}>{formatINR(paise)}</span>
+      <span className={cn("text-xl font-semibold tabular-nums", tone)}>{formatINR(paise)}</span>
       <span className="text-sm text-muted-foreground">
         <Comparison current={paise} previous={previousPaise} />
       </span>
+    </div>
+  );
+}
+
+/** Net leads (it is the answer); income and expense sit beside it, stacked below on a phone. */
+function SummaryPanel({
+  totals,
+  previous,
+}: {
+  totals: MonthlyReport["totals"];
+  previous: MonthlyReport["previous"];
+}) {
+  const net = totals.net_paise;
+  return (
+    <div className="flex flex-col gap-4 rounded-xl border bg-surface p-4 sm:flex-row sm:gap-6">
+      <div className="flex flex-1 flex-col gap-1">
+        <span className="text-sm text-muted-foreground">Net</span>
+        <span
+          className={cn(
+            "text-4xl font-semibold tabular-nums",
+            net > 0 && "text-money-in",
+            net < 0 && "text-money-out",
+          )}
+        >
+          {formatINR(net)}
+        </span>
+        <span className="text-sm text-muted-foreground">
+          {netChangeText(net, previous.net_paise)}
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-4 border-t pt-4 sm:flex-1 sm:grid-cols-1 sm:gap-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
+        <Figure
+          label="Income"
+          paise={totals.income_paise}
+          previousPaise={previous.income_paise}
+          tone="text-money-in"
+        />
+        <Figure
+          label="Expense"
+          paise={totals.expense_paise}
+          previousPaise={previous.expense_paise}
+          tone="text-money-out"
+        />
+      </div>
     </div>
   );
 }
@@ -205,11 +249,7 @@ export function ReportView() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Income" paise={totals.income_paise} previousPaise={previous.income_paise} tone="text-money-in" />
-        <StatCard label="Expense" paise={totals.expense_paise} previousPaise={previous.expense_paise} tone="text-money-out" />
-        <StatCard label="Net" paise={totals.net_paise} previousPaise={previous.net_paise} />
-      </div>
+      <SummaryPanel totals={totals} previous={previous} />
 
       {empty ? (
         <p className="text-sm text-muted-foreground">No income or expenses in this period.</p>

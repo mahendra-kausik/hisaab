@@ -195,7 +195,7 @@ Gently rounded, never pill-shaped except for round actions and the tape. Base ra
 - **Phone tabs:** five columns on the rail ground, 12px labels, Muted Rail inactive and gold active; raised round gold Add in the centre.
 
 ### Cards / Containers
-Side card: surface fill, 1px hairline border, 8px radius, 20px padding, a 2px ink rule under a Caveat Brush title and the period total in bold money colour, then a ruled-line list.
+Side card: surface fill, 1px hairline border, 8px radius, 20px padding, a 2px ink rule under a Caveat Brush title and the period total in bold money colour, then a ruled-line list. Side A, Side B and Dues on Home are J-cards: a 36px graphite spine (the rail ground, in both modes) down the left edge carries the title as vertical Caveat Brush in Cassette Gold, like the spine of a cassette insert; the card body keeps the hairline border and flat surface. The spine is decoration, so each section keeps its own heading for screen readers. The Reports top is one panel with Net leading in large type and Income and Expense beside it, not three equal tiles; Net is compared in rupees because a percentage against a negative net misleads.
 
 ### State Badge
 Inline chip, 6px radius, 6px by 2px padding, 12px medium text, a 14px Lucide icon and a word. Overdue: error tint on error text. Due today: warning tint. Settled: success tint. Upcoming, open and partial: subtle fill on ink. Cancelled: subtle fill on muted ink.

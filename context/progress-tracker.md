@@ -12,8 +12,9 @@ change.
 
 - Phase 1.6 (phone) — code complete (U23–U24 done). Patch-ups U25–U27 done
   (U27 = pre-deploy fixes).
-- Redesign (U29-U31, 1 Dec 2026): new "J-Card" look (graphite spine, gold stripe,
-  hand-lettered headings), a real Home page, every page restyled. Web only.
+- Redesign (U29-U32, 1 Dec 2026): new "J-Card" look (graphite spine, gold stripe,
+  hand-lettered headings), a real Home page, every page restyled, then the review
+  follow-ups (U32). Web only.
 - Deployed (U28, 30 Nov 2026): the app is live. Remaining: the watch list in
   Open Questions (first digest, first scheduled backup, Neon usage).
 
@@ -592,12 +593,33 @@ change.
   to four columns below 2xl. `typecheck`, `lint`, 78 web tests and `build` pass;
   checked in a browser at 1280 and 360px in light and dark (no horizontal overflow
   at 360). An independent finish review found 8 issues; all but one were fixed
-  (see the next line). `DESIGN.md` records the system. **Left for later:** the
-  Reports page still has three equal number cards, and its "vs previous period"
-  percentage on Net is misleading when the previous net was negative (existing
-  logic in `lib/reports.ts`); the Export buttons on Transactions still sit on their
-  own row; the dues banner stays on Home (spec'd in U18) but now sits under the
-  greeting.
+  (see the next line). `DESIGN.md` records the system. **Left for later (all done
+  in U32):** the Reports page still has three equal number cards, and its "vs
+  previous period" percentage on Net is misleading when the previous net was
+  negative; the Export buttons on Transactions still sit on their own row; the dues
+  banner repeats the Home dues list.
+
+- **U32 — J-Card review follow-ups (1 Dec 2026, web only, no API change):** the
+  four items the finish review left open. (1) The Home dues banner is gone; its
+  "3 dues overdue · 1 due today" summary now sits in the header of the Home dues
+  card, and the Dues nav badge is unchanged. `DuesBanner` and its localStorage
+  dismissal were deleted; the hook `useDueAlerts` moved to
+  `components/dues/use-due-alerts.ts` (the sidebar and bottom tabs use it). (2)
+  Side A, Side B and Dues are J-cards: new `components/home/j-card.tsx`, a 36px
+  graphite spine with the title in gold, vertical. (3) The Reports top is one panel
+  with Net leading and Income and Expense beside it; Net is compared in rupees by
+  `netChangeText` in `lib/reports.ts` (a percentage against a negative net reads as
+  growth: -₹50 to +₹20 said "+140%"). `percentChange` is unchanged and still
+  serves Income, Expense and the Home "spent" sentence. (4) The Transactions title
+  and the two Export buttons share one row (the title moved from the page into the
+  view, like the Dues page). `typecheck`, `lint` and 80 web tests pass. Checked in a
+  browser (local DB, a fresh test user with a negative previous net): Home, Reports
+  and Transactions in light and dark at 1280px, and at a true 390px (a 390px iframe,
+  because the headed browser window will not go below about 470px) with no horizontal
+  overflow. Reports showed Net ₹500 with "+₹5,500 vs previous period" where the old
+  code would have said "+110%". **Not yet done:** the commit and push.
+  `DESIGN.md`, `.impeccable/design.json`, `ui-context.md` and `project-overview.md`
+  are updated.
 
 ## In Progress
 
@@ -723,6 +745,9 @@ Numbers Sorted" in `ai-workflow-rules.md`).
   budgets, coming up, links. Done 1 Dec 2026; see Completed.
 - [x] **U31 — Restyle every other page:** shared due badge, display headings, chart
   tokens. Done 1 Dec 2026; see Completed.
+- [x] **U32 — J-Card review follow-ups:** dues banner folded into the dues card,
+  spine cards on Home, Reports top panel with Net in rupees, Transactions header.
+  Done and browser-checked 1 Dec 2026; see Completed.
 
 ## Open Questions
 
@@ -1682,3 +1707,23 @@ introduced, so later explanations don't repeat them.
   down" by the HTTP status. Verified: lint, `tsc`, 78 web tests; not in a browser.
   Try it: stop the API (or point `API_URL` at a closed port), open a page, see the
   message. Read next: `lib/queries/me.ts` and `components/providers.tsx` (retry rule).
+- **2026-12-01 (night) — U32, J-Card review follow-ups.** Files: new
+  `components/home/j-card.tsx`; changed `home-dues.tsx`, `sides.tsx`, `home-view.tsx`,
+  `lib/reports.ts` (+ test), `components/reports/report-view.tsx`,
+  `transactions-view.tsx`, `app/(app)/transactions/page.tsx`; renamed
+  `dues-banner.tsx` to `use-due-alerts.ts`. Flow: Home renders `HomeView`, which now
+  has no banner; `HomeDues` already held the dues list and today's date, so it calls
+  `dueAlerts` and `dueAlertText` (pure functions in `lib/dues.ts`) and prints the
+  summary in its header. `Side` and `HomeDues` both wrap their content in `JCard`, a
+  presentational component that takes a `spine` string and `children`. On Reports,
+  `report-view.tsx` builds `SummaryPanel`; Net's sentence comes from `netChangeText`,
+  integer paise subtraction through `formatINR`, no floats. Concepts: a React
+  component that only lays out its `children` (the `JCard` wrapper) versus one that
+  fetches data; `aria-hidden` for decoration plus an `sr-only` prefix so a
+  screen reader hears "Dues, Needing attention" once; CSS `writing-mode:
+  vertical-rl` with a 180 degree rotate for the spine text; why a percentage is the
+  wrong tool when the base can be negative; Next.js `git mv` rename keeping history.
+  Try it: `make db-up`, `make dev`, then Home (spines, dues header), Reports (set a
+  previous period with a negative net), Transactions (title and exports on a row, wrap
+  at 390px). Read next: `components/home/j-card.tsx`, then `lib/reports.test.ts`.
+  Browser-checked the same night (see Completed).

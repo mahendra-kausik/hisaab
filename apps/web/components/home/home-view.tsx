@@ -1,6 +1,5 @@
 "use client";
 
-import { DuesBanner } from "@/components/dues/dues-banner";
 import { Button } from "@/components/ui/button";
 import { useQuickAdd } from "@/components/transactions/quick-add-provider";
 import { Plus } from "lucide-react";
@@ -46,9 +45,6 @@ export function HomeView() {
           {data && ` · ${periodLabel(data.period_start, data.period_end)}`}
         </p>
       </header>
-
-      {/* After the greeting, so the period comes first and the reminder second. */}
-      <DuesBanner />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)_minmax(0,1fr)]">
         <TapeLabel report={report} today={today} />

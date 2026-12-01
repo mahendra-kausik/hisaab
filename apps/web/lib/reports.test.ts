@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { percentChange } from "./reports";
+import { netChangeText, percentChange } from "./reports";
+
+describe("netChangeText", () => {
+  it("states the change in rupees, so a negative previous net is not shown as a percent", () => {
+    // -₹50 to +₹20 is a ₹70 swing: 7000 paise.
+    expect(netChangeText(2000, -5000)).toBe("+₹70 vs previous period");
+    expect(netChangeText(-5000, 2000)).toBe("−₹70 vs previous period");
+    expect(netChangeText(12_345, 10_000)).toBe("+₹23.45 vs previous period");
+  });
+
+  it("says so when nothing changed", () => {
+    expect(netChangeText(4000, 4000)).toBe("Same as the previous period");
+    expect(netChangeText(0, 0)).toBe("Same as the previous period");
+  });
+});
 
 describe("percentChange", () => {
   it("is null when the previous period is empty", () => {

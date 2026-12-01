@@ -56,18 +56,21 @@ export function TransactionsView() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap justify-end gap-2">
-        {/* Whole workspace (all transactions and dues), so it ignores the filters above. */}
-        <a
-          href={`/api/v1/workspaces/${active.id}/export.xlsx`}
-          download
-          className={buttonVariants({ variant: "outline" })}
-        >
-          <Download className="size-4" /> Export all (Excel)
-        </a>
-        <a href={exportHref} download className={buttonVariants({ variant: "outline" })}>
-          <Download className="size-4" /> Export CSV
-        </a>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-3xl leading-tight">Transactions</h1>
+        <div className="flex flex-wrap gap-2">
+          {/* Whole workspace (all transactions and dues), so it ignores the filters below. */}
+          <a
+            href={`/api/v1/workspaces/${active.id}/export.xlsx`}
+            download
+            className={buttonVariants({ variant: "outline" })}
+          >
+            <Download className="size-4" /> Export all (Excel)
+          </a>
+          <a href={exportHref} download className={buttonVariants({ variant: "outline" })}>
+            <Download className="size-4" /> Export CSV
+          </a>
+        </div>
       </div>
       <TransactionFilterBar filters={filters} onChange={update} />
       <TransactionList

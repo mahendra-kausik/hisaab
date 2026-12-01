@@ -179,18 +179,22 @@ the color tokens.
   categories), account and date prefilled, an
   optional note, and Save. Tab order follows the visual
   order.
-- **Home (`/`):** `components/home/home-view.tsx`. A dismissible
-  dues banner, then the greeting in the display face ("Good
-  morning, Kausik", by the hour in the user's timezone) with the
-  workspace and period. One row of three: the **tape label**
+- **Home (`/`):** `components/home/home-view.tsx`. The greeting
+  in the display face ("Good morning, Kausik", by the hour in the
+  user's timezone) with the workspace and period. One row of
+  three: the **tape label**
   (two reels whose tape moves from the left to the right as the
   period plays, a `007 / 030` days counter, a sentence with spent
   so far, the comparison with the last period and how much more
   came in than went out, and an "Add an entry" button), **Side A
   · Money out** and **Side B · Money in** (the latest five
   expenses and five income entries, each headed by the period
-  total, with "See all"). Then **Dues needing attention** (the
-  top three by urgency: overdue, today, soonest) at full width,
+  total, with "See all"). Side A, Side B and Dues are J-cards
+  (`components/home/j-card.tsx`): a graphite spine down the left
+  edge with the title in gold, vertical, like a cassette insert.
+  Then **Dues needing attention** (the top three by urgency:
+  overdue, today, soonest; the header carries "3 dues overdue
+  · 1 due today" when there are any) at full width,
   then Balances, Budgets (the two most used) and Coming up (next
   recurring entries) as three plain columns, and a "Go to" row of
   links (Reports, Budgets, Recurring, Parties, Projects,
@@ -202,10 +206,11 @@ the color tokens.
   Overdue (triangle), Due today (dotted circle), Upcoming and Open
   (circle), Partially paid, Settled (check), Cancelled (ban), each
   with its word and colour.
-- **Due reminders:** a dismissible banner at the top of
-  Home ("3 dues overdue · 1 due today") linking to Dues,
-  and a count badge on the Dues nav item. Dismissal is per
-  workspace and lasts until the next day; the badge never hides.
+- **Due reminders:** the Home dues card header shows
+  "3 dues overdue · 1 due today" (only when there are any) next
+  to "See all dues", and a count badge sits on the Dues nav
+  item. There is no banner to dismiss; both read live from the
+  dues list, so they never go stale.
 - **Lists:** grouped by date with a daily total. Each
   row shows the category icon, note or party name,
   account, and the amount right-aligned. The daily total is
