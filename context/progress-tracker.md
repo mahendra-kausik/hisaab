@@ -726,15 +726,19 @@ Numbers Sorted" in `ai-workflow-rules.md`).
 
 ## Open Questions
 
-- **Restart chain on day 2 (1 Dec 2026):** Render's health check was
-  `/api/v1/health`, which runs `SELECT 1` on Neon. A check slower than 5 s made
-  Render restart the API ("HTTP health check failed"); the restart (about 3 min)
-  outlasted cron-job.org's 30 s timeout, so it failed repeatedly and disabled the
-  keep-alive; with no pings Render slept the API and the site would not load. Fix:
-  set Render's health check path to `/api/v1/health/ping` (no database), re-enable
-  the cron-job.org job and turn on its failure emails (README, Deploy 4 and 6). A
-  database health check on every probe also keeps Neon awake, so watch its usage.
-  The cause of the first slow check was not seen (Neon wake-up is the likely one).
+- **Keep-alive disabled, API slept, site down (1 Dec 2026):** the cron-job.org job
+  (`https://hisaab-api-r78f.onrender.com/api/v1/health/ping`) worked from 23:00 to
+  02:40 IST, then every run from 02:50 to 07:00 failed in under a second: `403
+  Forbidden` twice, then "output too large", and cron-job.org disabled it. The URL
+  is right and answers `ok` (2 bytes) from other networks, and the replies came from
+  Cloudflare, the edge in front of Render, so the likely cause is Render's edge
+  refusing cron-job.org's servers (unproven: the body was not saved). With no pings
+  Render slept the API. Separately, Render's health check was `/api/v1/health`
+  (queries Neon; a check slower than 5 s restarts the API, which Render reported by
+  email); set it to `/api/v1/health/ping`. Next: re-enable the job with "Save
+  responses" on; if it is blocked again, use a second pinger (UptimeRobot, 5-minute
+  interval). Earlier note here blamed cron-job.org's 30 s timeout; the 700 ms run
+  times disproved that.
 - **Post-deploy watch list (30 Nov 2026, updated 1 Dec):** (1) the first dues digest
   email (sent at 08:00 in the user's timezone, so up to 08:15 with the 15-minute
   poller); it may land in spam. It only lists dues **with a due date** up to 3 days
@@ -1656,7 +1660,9 @@ introduced, so later explanations don't repeat them.
   clock; runs started 1 to 13 hours late. The workflow cron moved off the busy `:30`
   slot to `17 20 * * *`. (2) **No digest:** by design, the Ramesh due has no due
   date, and `DuesDigestJob.query` needs `due_date <= today + 3`. (3-5) **Alert, dead
-  keep-alive, site down:** one chain, explained in Open Questions ("Restart chain").
+  keep-alive, site down:** two problems, explained in Open Questions ("Keep-alive
+  disabled"); the first diagnosis (a restart outlasting cron-job.org's timeout) was
+  wrong, corrected the same evening from the job's failure history.
   How a health probe flows: Render -> `HealthController` -> `HealthService.check` ->
   `SELECT 1` on Neon; `/ping` returns "ok" without the database, so it cannot fail
   because Neon is slow. Concepts: liveness (is the process up) versus readiness (are

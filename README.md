@@ -195,9 +195,12 @@ Set things up in this order; each step needs something from the one before.
    seconds, so an awake API kept it awake all month. `APP_JOBS_POLL_MS=900000` runs
    the poller every 15 minutes; recurring entries and the digest can be up to 15
    minutes late. Watch Neon's usage page. cron-job.org **disables a job after
-   repeated failures**, and a Render restart or redeploy (about 3 minutes) outlasts
-   its 30 second timeout. Turn on its failure emails, and after any outage or push
-   to main check that the job is still enabled; a disabled keep-alive means the API
+   repeated failures**. On 1 Dec 2026 every run from 02:50 to 07:00 IST failed (first a
+   `403`, then "output too large", each in under a second) although the same URL
+   answers `ok` from other networks, so the response came from Render's edge in front
+   of the app, not from the API. Turn on the job's failure emails and tick "Save
+   responses" in its advanced settings so a failed run shows what came back; check
+   the job is still enabled after any outage. A disabled keep-alive means the API
    sleeps and the next visitor waits minutes.
 7. **Backups:** point the GitHub secret `BACKUP_DATABASE_URL` at the new database
    as `hisaab_backup` (see Backups above), run the workflow once by hand, restore
